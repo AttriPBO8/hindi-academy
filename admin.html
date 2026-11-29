@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Empathy Report Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" data-fonts="1">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .admin { display: grid; gap: 22px; padding-top: 20px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--surface); border: 2px solid var(--line); border-radius: 999px; padding: 3px; }
+  .seg button { font: inherit; font-weight: 700; font-size: .88rem; border: 0; background: transparent; color: var(--ink); padding: 6px 12px; border-radius: 999px; cursor: pointer; min-height: 36px; }
+  .seg button[aria-pressed="true"] { background: var(--maths); color: var(--accent-ink); }
+  .file-btn { position: relative; overflow: hidden; }
+  .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .kpis div { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; }
+  .kpis b { font-family: var(--display); font-size: 1.8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .kpis span { color: var(--muted); font-size: .85rem; font-weight: 700; }
+  .rc { display: grid; gap: 10px; }
+  .rc h2 { display: flex; align-items: center; gap: 10px; }
+  details.rc summary { cursor: pointer; list-style: none; }
+  details.rc summary h2 { display: inline-flex; font-size: 1.15rem; color: var(--muted); }
+  .rc-n { width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--ink); color: var(--bg); font-size: 1rem; flex: none; }
+  .count { font-size: .9rem; background: var(--line); border-radius: 999px; padding: 2px 10px; }
+  .beh { display: grid; gap: 8px; }
+  .beh-row { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .grade { flex: none; width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center; font-family: var(--display); font-size: 1.4rem; font-weight: 700; background: var(--line); color: var(--ink); }
+  .g-A .grade { background: var(--good); color: var(--surface); }
+  .g-B .grade { background: var(--good-bg); color: var(--good); }
+  .g-C .grade { background: var(--soft-bg); color: var(--soft); }
+  .g-D .grade { background: var(--soft); color: var(--surface); }
+  .beh-name { font-weight: 800; }
+  .beh-v { font-variant-numeric: tabular-nums; color: var(--maths); margin-left: 6px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  .card { background: var(--surface); border: 2px solid var(--line); border-left-width: 8px; border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; }
+  .card.works { border-left-color: var(--good); }
+  .card.fix { border-left-color: var(--star); }
+  .card.remove { border-left-color: var(--soft); }
+  .card-kind { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .card-label { font-weight: 700; }
+  .card-stats { font-size: .88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .card-flags { margin: 0; padding-left: 18px; color: var(--soft); font-size: .9rem; font-weight: 700; }
+  .card-reasons { display: flex; flex-wrap: wrap; gap: 4px; }
+  .card-action { font-size: .9rem; }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); text-transform: none; letter-spacing: 0; }
+  .tag.bad { background: var(--soft-bg); color: var(--soft); border-color: transparent; }
+  .empty { color: var(--muted); }
+  .tbl-wrap { overflow-x: auto; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, tbody th { text-align: left; }
+  thead th { font-size: .78rem; color: var(--muted); }
+  .verdict { font-weight: 700; }
+  .help { font-size: .92rem; }
+  .help li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="app admin">
+  <nav class="topbar"><a href="index.html">← Back to the games</a><span class="topbar-brand">Admin · Not for students</span></nav>
+  <header class="hub-head">
+    <p class="eyebrow">Empathy testing</p>
+    <h1>Report card</h1>
+    <p class="lede">How players react to each question, level, game and story clip, sorted into what to encourage, what works and what to fix or remove.</p>
+    <p class="note" id="source"></p>
+  </header>
+
+  <div class="toolbar">
+    <span class="seg" id="f-country" aria-label="Country"></span>
+    <span class="seg" id="f-variant" aria-label="Feedback design"></span>
+  </div>
+  <div class="toolbar">
+    <label class="btn file-btn">Import test files<input type="file" id="file" accept=".json,application/json" multiple></label>
+    <button class="btn" id="btn-export">Export this data (JSON)</button>
+    <button class="btn" id="btn-csv">Download report (CSV)</button>
+    <button class="btn" id="btn-demo">Show demo data</button>
+    <button class="btn ghost" id="btn-clear">Clear this device's log</button>
+    <span class="note" id="import-msg" aria-live="polite"></span>
+  </div>
+
+  <main id="report" class="admin"></main>
+
+  <details class="panel help">
+    <summary><strong>How to run an empathy test with this</strong></summary>
+    <ol>
+      <li>Get consent from a parent or the school first. No names are collected, but children are taking part.</li>
+      <li>On each test device, open the country page for the group (for example index.html) and let children play for 15–20 minutes.</li>
+      <li>Afterwards, open admin.html on that device and press <b>Export this data</b>. Collect one file per device.</li>
+      <li>On your own computer, open admin.html and <b>Import test files</b> (you can pick many at once).</li>
+      <li>Add <code>?variant=A</code> or <code>?variant=B</code> to the address to pin a device to one feedback design.</li>
+      <li>Watch faces as well as numbers: note smiles, sighs and where children ask for help. The log cannot see those.</li>
+    </ol>
+    <p class="muted">This page has no password because the site has no server. Do not link to it from the student pages. When you add a backend, protect it with a real login.</p>
+  </details>
+</div>
+<script src="js/visual-hints.js"></script>
+<script src="js/question-bank.js"></script>
+<script src="js/games.js"></script>
+<script src="js/empathy.js"></script>
+<script src="js/quiz-engine.js"></script>
+<script src="js/admin.js"></script>
+<script>AdminReport.init();</script>
+</body>
+</html>
