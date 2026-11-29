@@ -18,6 +18,12 @@ A separate website for India, built from the free preview games. It does not cha
 - `js/visual-hints.js`, `js/games.js`, `js/quiz-engine.js`, `js/empathy.js`, `css/style.css`: as in the main site.
 - `admin.html` + `js/admin.js`: the admin report card (not linked from student pages).
 
+## Quests (Hindi, Classes 5 and up)
+- In Hindi mode, each level of the Classes 5–8 and 9–12 games is a quest of 5 quizzes of 3 questions. Get 2 of 3 right to clear a quiz. Clear 3 quizzes to open the next level (QUIZZES and QUEST_NEED in js/quiz-engine.js).
+- The game page shows a quest map: quizzes done and left for the whole game and for each level, with a tick for each cleared quiz. Tap any open quiz to play it.
+- Every Science and Geography topic has 15 or more Hindi questions: the translated originals plus 440 new ones in `js/quests-hi.js`, split between the 5 quizzes so each quiz has its own questions. Maths topics make new numbers for every quiz.
+- English mode and the Classes 1–4 games keep one quiz per level.
+
 ## How questions are jumbled
 Each level picks 3 questions from its pool at random, and the 4 answer choices are shuffled every time. Maths levels generate new numbers on every attempt. Get 2 of 3 right to unlock the next level.
 

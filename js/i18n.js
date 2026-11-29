@@ -64,6 +64,13 @@
       "नए प्रश्नों के लिए कभी भी फिर से खेलें। पूरी अकादमी में और स्तर, खुला खेल और नए विषय हैं। जुड़ना चाहें तो किसी बड़े से पूछें।",
     "Try another game": "कोई और खेल खेलें", "Back to the levels": "स्तरों पर वापस जाएँ",
     "Tap to try another game": "कोई और खेल खेलने के लिए टैप करें",
+    // quests
+    "Quest map": "खोज का नक्शा", "{n} quizzes done": "{n} क्विज़ पूरे", "{n} left": "{n} बाक़ी", "Now: Level {n}": "अभी: स्तर {n}", "All quests complete!": "सारी खोजें पूरी!",
+    "Each level has {q} quizzes of 3 questions. Get 2 right to clear a quiz. Clear {n} quizzes to open the next level.":
+      "हर स्तर में 3-3 प्रश्नों के {q} क्विज़ हैं। क्विज़ पार करने के लिए 2 सही करें। अगला स्तर खोलने के लिए {n} क्विज़ पार करें।",
+    "{a} of {b} quizzes done · {c} left": "{b} में से {a} क्विज़ पूरे · {c} बाक़ी", "Quiz {n}": "क्विज़ {n}", "Quiz {a} of {b}": "क्विज़ {a} / {b}",
+    "Clear {n} quizzes to open Level {l}": "स्तर {l} खोलने के लिए {n} और क्विज़ पार करें", "Tap to play the next quiz": "अगला क्विज़ खेलने के लिए टैप करें",
+    "Next quiz": "अगला क्विज़", "Get {n} right to clear this quiz. Try again with new questions.": "यह क्विज़ पार करने के लिए {n} सही करें। नए प्रश्नों के साथ फिर कोशिश करें।",
     // feedback and animations
     "Great thinking!": "बहुत बढ़िया सोचा!", "Spot on!": "बिल्कुल सही!", "You got it!": "आपने कर दिखाया!", "Nice work!": "शाबाश!", "Excellent!": "उत्कृष्ट!",
     "Good try!": "अच्छी कोशिश!", "Nearly there!": "बस पहुँचने ही वाले हो!", "Nice effort!": "अच्छा प्रयास!", "Keep going!": "आगे बढ़ते रहो!",

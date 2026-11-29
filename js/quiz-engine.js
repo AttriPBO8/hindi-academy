@@ -2,6 +2,7 @@
  * No sign-up and no server: progress (stars per level) is kept only in this browser. */
 (function () {
   const BRAND = "Games for All Graders";
+  const QUIZZES = 5, QUEST_NEED = 3; // quests: quizzes per level, and how many open the next level
   const QUESTIONS_PER_LEVEL = 3; // drawn at random from the level's pool each attempt
   const PASS_MARK = 2;           // correct answers needed to unlock the next level
   const LEVELS = 5;
@@ -386,7 +387,26 @@
     return { q: text, options, correct: options.indexOf(a), answer: a, visual, key, icons };
   }
 
-  function drawLevel(gameId, levelIdx, code) {
+  /* QUESTS (Hindi, Classes 5 and up): each level is a quest of up to QUIZZES short quizzes. The level's question pool
+   * (English twins + Hindi-only extras from js/quests-hi.js) is split between the quizzes, so every quiz has its own
+   * questions. Clearing QUEST_NEED quizzes opens the next level. Elsewhere a level is one quiz, as before. */
+  function levelPool(gameId, levelIdx, code) {
+    const level = window.QUESTION_BANK[gameId][levelIdx];
+    if (level.gen) return null;
+    const en = level.qs.concat(localPool(gameId, levelIdx, code));
+    const hiLevel = HI() && window.QUESTION_BANK_HI && window.QUESTION_BANK_HI[gameId] ? window.QUESTION_BANK_HI[gameId][levelIdx] : null;
+    if (!hiLevel || !hiLevel.qs) return en.map((r) => ({ raw: r }));
+    const hi = hiLevel.qs.concat(localPool(gameId, levelIdx, code, window.LOCAL_QUESTIONS_HI));
+    const extra = ((window.EXTRA_HI || {})[gameId] || {})[levelIdx] || [];
+    return en.map((r, k) => (hi[k] ? { raw: hi[k], twin: r } : { raw: r })).concat(extra.map((x) => ({ raw: x })));
+  }
+  function quizCount(gameId, levelIdx, code) {
+    const g = window.GAMES.find((x) => x.id === gameId);
+    if (!HI() || !g || g.band < 1 || levelIdx >= LEVELS) return 1;
+    const pool = levelPool(gameId, levelIdx, code);
+    return pool ? Math.max(1, Math.min(QUIZZES, Math.floor(pool.length / QUESTIONS_PER_LEVEL))) : QUIZZES;
+  }
+  function drawLevel(gameId, levelIdx, code, quiz) {
     const level = window.QUESTION_BANK[gameId][levelIdx];
     const hiLevel = HI() && window.QUESTION_BANK_HI && window.QUESTION_BANK_HI[gameId] ? window.QUESTION_BANK_HI[gameId][levelIdx] : null;
     const out = [];
@@ -398,9 +418,10 @@
         seen.add(g.q); out.push(buildQuestion({ q: g.q, a: String(g.a), w: g.w.map(String), v: g.v, key: "gen" }, code));
       }
     } else {
-      const en = level.qs.concat(localPool(gameId, levelIdx, code));
-      const hi = hiLevel && hiLevel.qs ? hiLevel.qs.concat(localPool(gameId, levelIdx, code, window.LOCAL_QUESTIONS_HI)) : null;
-      for (const i of shuffle(en.map((_, k) => k)).slice(0, QUESTIONS_PER_LEVEL)) out.push(hi && hi[i] ? buildQuestion(hi[i], code, en[i]) : buildQuestion(en[i], code));
+      let pool = levelPool(gameId, levelIdx, code);
+      const n = quizCount(gameId, levelIdx, code);
+      if (quiz != null && n > 1) pool = pool.filter((_, k) => k % n === quiz);
+      for (const it of shuffle(pool).slice(0, QUESTIONS_PER_LEVEL)) out.push(buildQuestion(it.raw, code, it.twin));
     }
     return out;
   }
@@ -560,7 +581,17 @@
     let stars = getStars(code, gameId);
     let state = null;
     const hubLink = "../hub.html";
-    const unlocked = (i) => i === 0 || stars[i - 1] > 0;
+    // quests: quests[i][k] is true once quiz k of level i is cleared
+    const QN = levels.map((_, i) => quizCount(gameId, i, code));
+    const needOf = (i) => Math.min(QUEST_NEED, QN[i]);
+    const questKey = progressKey(code, gameId) + ":quests";
+    let quests = store.get(questKey) || [];
+    levels.forEach((_, i) => { const a = quests[i] || []; quests[i] = Array.from({ length: QN[i] }, (_, k) => !!a[k]); if (QN[i] === 1 && stars[i]) quests[i][0] = true; });
+    const doneOf = (i) => quests[i].filter(Boolean).length;
+    const cleared = (i) => doneOf(i) >= needOf(i);
+    const unlocked = (i) => i === 0 || cleared(i - 1);
+    const nextQuiz = (i) => { const k = quests[i].indexOf(false); return k >= 0 ? k : Math.floor(Math.random() * QN[i]); };
+    const isQuest = QN.some((n) => n > 1);
 
     const frame = (inner) => {
       app.innerHTML = `
@@ -570,6 +601,20 @@
     };
 
     let justOpened = -1, streak = 0;
+    function questBoard() {
+      const all = QN.reduce((a, b) => a + b, 0), done = levels.reduce((a, _, i) => a + doneOf(i), 0);
+      const cur = levels.findIndex((_, i) => unlocked(i) && doneOf(i) < QN[i]);
+      return `<section class="quest-board" aria-label="${T("Quest map")}">
+        <h2>🗺️ ${T("Quest map")}</h2>
+        <div class="quest-stats">
+          <span class="qs ok">✅ ${T("{n} quizzes done", { n: done })}</span>
+          <span class="qs left">⏳ ${T("{n} left", { n: all - done })}</span>
+          <span class="qs now">🚩 ${cur >= 0 ? T("Now: Level {n}", { n: cur + 1 }) : T("All quests complete!")}</span>
+        </div>
+        <div class="quest-bar big" aria-hidden="true"><i style="width:${Math.round((100 * done) / all)}%"></i></div>
+        <p class="muted">${T("Each level has {q} quizzes of 3 questions. Get 2 right to clear a quiz. Clear {n} quizzes to open the next level.", { q: QUIZZES, n: QUEST_NEED })}</p>
+      </section>`;
+    }
     function showMap() {
       const total = stars.reduce((a, b) => a + b, 0);
       frame(`
@@ -578,16 +623,26 @@
           <div><h1>${esc(game.title)}</h1><p class="lede">${esc(game.story)}</p></div>
         </header>
         ${Empathy.clip(game)}
-        <div class="trail" role="list">
+        ${isQuest ? questBoard() : ""}
+        <div class="trail ${isQuest ? "quest-trail" : ""}" role="list">
           ${levels.map((lv, i) => {
             const open = unlocked(i);
             const fresh = open && !stars[i] && i === justOpened;
-            return `<button class="stone ${open ? "" : "locked"} ${stars[i] ? "done" : ""} ${fresh ? "fresh" : ""}" role="listitem" data-level="${i}" ${open ? "" : "disabled"}>
+            const stone = `<button class="stone ${open ? "" : "locked"} ${cleared(i) ? "done" : ""} ${fresh ? "fresh" : ""}" role="listitem" data-level="${i}" ${open ? "" : "disabled"}>
               ${fresh ? `<span class="new-tag">${T("New!")}</span>` : ""}
               <span class="stone-num">${i + 1}</span>
               <span class="stone-name">${esc(lv.name)}</span>
               <span class="stone-stars">${open ? starRow(stars[i]) : T("Locked")}</span>
             </button>`;
+            if (!isQuest) return stone;
+            const d = doneOf(i), n = QN[i];
+            return `<div class="quest ${open ? "" : "locked"} ${d === n ? "all" : ""}">
+              ${stone}
+              <div class="quest-bar" aria-hidden="true"><i style="width:${Math.round((100 * d) / n)}%"></i></div>
+              <p class="quest-count">${T("{a} of {b} quizzes done · {c} left", { a: d, b: n, c: n - d })}</p>
+              <div class="quest-pips">${quests[i].map((ok, k) => `<button class="pip ${ok ? "ok" : ""} ${open && !ok && k === quests[i].indexOf(false) ? "now" : ""}" data-level="${i}" data-quiz="${k}" ${open ? "" : "disabled"} aria-label="${T("Quiz {n}", { n: k + 1 })}${ok ? " ✓" : ""}">${ok ? "✓" : open ? k + 1 : "🔒"}</button>`).join("")}</div>
+              ${open && !cleared(i) && i < LEVELS - 1 ? `<p class="quest-need">🔓 ${T("Clear {n} quizzes to open Level {l}", { n: needOf(i) - d, l: i + 2 })}</p>` : ""}
+            </div>`;
           }).join("")}
         </div>
         <p class="note">${T("{a} of {b} stars collected. Replaying a level gives you new questions.", { a: total, b: LEVELS * 3 })}</p>
@@ -604,21 +659,25 @@
         </section>
         <div class="panel game-vote">${Empathy.widget("g:" + gameId, gameMeta, { ask: T("Do you like this game?") })}</div>`);
       app.querySelectorAll(".stone:not(.locked)").forEach((b) => b.addEventListener("click", () => startLevel(+b.dataset.level)));
+      app.querySelectorAll(".pip:not(:disabled)").forEach((b) => b.addEventListener("click", () => startLevel(+b.dataset.level, +b.dataset.quiz)));
       const refresh = (isNew) => { if (isNew && Empathy.bonusStatus(gameId).some((b) => b.open && b.have === b.need)) setTimeout(showMap, 900); };
       Empathy.bindClip(app, refresh, game);
       Empathy.bind(app, refresh);
       Guide.set(() => {
+        const pip = q1(".pip.now");
+        if (pip) return { els: [pip], text: T("Tap to play the next quiz") };
         const open = qa(".trail .stone:not(.locked):not(.bonus-stone)");
         const next = open.find((b) => !b.classList.contains("done")) || open[open.length - 1];
         return { els: [next], text: T("Tap Level {n} to play", { n: +next.dataset.level + 1 }) };
       });
     }
 
-    function startLevel(i) {
+    function startLevel(i, quiz) {
       const b = isBonus(i) ? Empathy.BONUS[i - LEVELS] : null;
-      const qs = b ? drawMixed(gameId, b.from, b.count, code) : drawLevel(gameId, i, code);
+      if (!b && quiz == null) quiz = nextQuiz(i);
+      const qs = b ? drawMixed(gameId, b.from, b.count, code) : drawLevel(gameId, i, code, quiz);
       const prev = lastResult[i];
-      state = { level: i, qs, idx: 0, score: 0, answered: false, done: false, pass: b ? b.pass : PASS_MARK };
+      state = { level: i, quiz: b ? null : quiz, qs, idx: 0, score: 0, answered: false, done: false, pass: b ? b.pass : PASS_MARK };
       Empathy.log("level_start", { g: gameId, l: i, retry: prev === false ? 1 : prev === true ? 2 : 0 });
       showQuestion();
     }
@@ -641,7 +700,7 @@
       frame(`
         <div class="play">
           <div class="play-meta">
-            <span>${isBonus(state.level) ? "🎁 " + esc(levelName(state.level)) : `${T("Level {n}", { n: state.level + 1 })}: ${esc(levels[state.level].name)}`}</span>
+            <span>${isBonus(state.level) ? "🎁 " + esc(levelName(state.level)) : `${T("Level {n}", { n: state.level + 1 })}: ${esc(levels[state.level].name)}${QN[state.level] > 1 ? ` · ${T("Quiz {a} of {b}", { a: state.quiz + 1, b: QN[state.level] })}` : ""}`}</span>
             <span class="dots" aria-label="${T("Question {a} of {b}", { a: state.idx + 1, b: state.qs.length })}">${state.qs.map((x, k) => `<i class="${k < state.idx ? (x.wasRight ? "past ok" : "past miss") : k === state.idx ? "now" : ""}"></i>`).join("")}</span>
           </div>
           <div class="streak-slot">${streak >= 2 ? `<span class="streak">🔥 ${T("{n} in a row!", { n: streak })}</span>` : ""}</div>
@@ -691,14 +750,17 @@
       const i = state.level, qn = state.qs.length, passed = state.score >= state.pass;
       state.done = true;
       lastResult[i] = passed;
-      const wasNew = passed && !isBonus(i) && !stars[i];
+      const wasCleared = !isBonus(i) && cleared(i);
+      if (passed && !isBonus(i) && !quests[i][state.quiz]) { quests[i][state.quiz] = true; store.set(questKey, quests); }
+      const wasNew = !isBonus(i) && !wasCleared && cleared(i);
       if (wasNew) justOpened = i + 1;
+      const quest = !isBonus(i) && QN[i] > 1, moreQuiz = quest && doneOf(i) < QN[i];
       const earned = !passed ? 0 : state.score === qn ? 3 : isBonus(i) && state.score === state.pass ? 1 : 2;
       Empathy.log("level_end", { g: gameId, l: i, score: state.score, of: qn, pass: passed ? 1 : 0, stars: earned });
       if (isBonus(i)) { if (earned > bonusStars[i - LEVELS]) { bonusStars[i - LEVELS] = earned; store.set(bonusKey, bonusStars); } }
       else if (earned > stars[i]) { stars[i] = earned; store.set(progressKey(code, gameId), stars); }
-      const allDone = stars.every((s) => s > 0);
-      if (passed && i === LEVELS - 1 && allDone) return showFinish();
+      const allDone = levels.every((_, k) => cleared(k));
+      if (passed && i === LEVELS - 1 && allDone && (wasNew || !quest)) return showFinish();
       // Variant B: one short review card at the end of the level, instead of a button under every question.
       const review = variant === "B" ? `<div class="review"><p class="review-head">${T("Quick review: tap 👍 or 👎 for any question (optional)")}</p>
           ${state.qs.map((q) => `<div class="review-q"><p><span aria-hidden="true">${q.wasRight ? "✅" : "💡"}</span> ${esc(q.q)}</p>${Empathy.widget(qItem(q), qMeta(q), { ask: "" })}</div>`).join("")}</div>` : "";
@@ -709,21 +771,26 @@
           <h2>${T(passed ? (earned === 3 ? "Perfect score!" : "Level complete!") : "So close! Every try grows your brain.")}</h2>
           <p class="big-stars reveal">${starRow(earned)}</p>
           ${wasNew && i < LEVELS - 1 ? `<p class="unlock-note">🔓 ${T("Level {n} is now open!", { n: i + 2 })}</p>` : ""}
-          <p>${T("You got {a} of {b} right.", { a: state.score, b: qn })}${passed ? "" : " " + T(isBonus(i) ? "Get {n} right to earn stars. Each try brings new questions." : "Get {n} right to unlock the next level. Each try brings new questions.", { n: state.pass })}</p>
+          ${quest ? `<div class="quest-mini"><p>${T("Quiz {a} of {b}", { a: state.quiz + 1, b: QN[i] })} ${passed ? "✓" : ""} · ${T("{a} of {b} quizzes done · {c} left", { a: doneOf(i), b: QN[i], c: QN[i] - doneOf(i) })}</p>
+            <div class="quest-pips small" aria-hidden="true">${quests[i].map((ok, k) => `<span class="pip ${ok ? "ok" : ""} ${k === state.quiz ? "now" : ""}">${ok ? "✓" : k + 1}</span>`).join("")}</div></div>` : ""}
+          <p>${T("You got {a} of {b} right.", { a: state.score, b: qn })}${passed ? "" : " " + T(isBonus(i) ? "Get {n} right to earn stars. Each try brings new questions." : quest ? "Get {n} right to clear this quiz. Try again with new questions." : "Get {n} right to unlock the next level. Each try brings new questions.", { n: state.pass })}</p>
           ${Empathy.widget("l:" + gameId + ":" + i, { kind: "level", g: gameId, l: i, label: `${game.title} · ${levelName(i)}` }, { ask: T("Did you like this level?") })}
           ${review}
           <div class="btn-row">
-            ${passed && i < LEVELS - 1 ? `<button class="btn primary" id="go-next">${T("Level {n}", { n: i + 2 })} →</button>` : ""}
+            ${passed && moreQuiz ? `<button class="btn primary" id="go-quiz">${T("Next quiz")} →</button>` : ""}
+            ${passed && !moreQuiz && i < LEVELS - 1 && unlocked(i + 1) ? `<button class="btn ${quest ? "" : "primary"}" id="go-next">${T("Level {n}", { n: i + 2 })} →</button>` : ""}
+            ${passed && moreQuiz && unlocked(i + 1) && i < LEVELS - 1 ? `<button class="btn" id="go-next">${T("Level {n}", { n: i + 2 })} →</button>` : ""}
             <button class="btn ${passed ? "" : "primary"}" id="again">${T(passed ? "Play again" : "Try again")}</button>
             <button class="btn ghost" id="map">${T("Level map")}</button>
           </div>
         </div>`);
       if (passed) { celebrate(app.querySelector(".result")); chime("win"); }
       const n = $("#go-next"); if (n) n.addEventListener("click", () => startLevel(i + 1));
-      $("#again").addEventListener("click", () => startLevel(i));
+      const nq = $("#go-quiz"); if (nq) nq.addEventListener("click", () => startLevel(i));
+      $("#again").addEventListener("click", () => startLevel(i, passed ? undefined : state.quiz));
       $("#map").addEventListener("click", showMap);
       Empathy.bind(app);
-      Guide.set(() => ({ els: [q1("#go-next") || q1("#again")], text: passed && i < LEVELS - 1 ? T("Tap to play Level {n}", { n: i + 2 }) : T(passed ? "Tap to play again with new questions" : "Tap to try again. You'll get new questions") }));
+      Guide.set(() => (q1("#go-quiz") ? { els: [q1("#go-quiz")], text: T("Tap to play the next quiz") } : { els: [q1("#go-next") || q1("#again")], text: passed && i < LEVELS - 1 ? T("Tap to play Level {n}", { n: i + 2 }) : T(passed ? "Tap to play again with new questions" : "Tap to try again. You'll get new questions") }));
     }
 
     function showFinish() {
@@ -759,5 +826,5 @@
     showMap();
   }
 
-  window.Academy = { renderLangPicker, renderSelector, renderHub, startGame, COUNTRIES, ORDER, BRAND, LEVELS, flag, _drawLevel: drawLevel };
+  window.Academy = { renderLangPicker, renderSelector, renderHub, startGame, COUNTRIES, ORDER, BRAND, LEVELS, flag, _drawLevel: drawLevel, _quizCount: quizCount };
 })();

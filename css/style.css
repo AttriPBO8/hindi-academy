@@ -434,3 +434,34 @@ html[lang="hi"] body { line-height: 1.7; }
 .lang-big { font-family: var(--display); font-size: 3rem; font-weight: 700; line-height: 1; color: var(--maths); }
 .lang-name { font-size: 1.5rem; font-weight: 800; }
 .lang-sub { color: var(--muted); font-weight: 700; }
+
+/* ---------- Quest map (Hindi, Classes 5 and up) ---------- */
+.quest-board { margin: 8px 0 18px; padding: 18px 20px; border-radius: var(--radius); background: var(--surface); border: 3px solid var(--line); display: grid; gap: 10px; }
+.quest-board h2 { margin: 0; font-size: 1.3rem; }
+.quest-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.qs { padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--bg, #f1f5fb); border: 2px solid var(--line); }
+.qs.ok { border-color: var(--science); }
+.qs.now { border-color: var(--maths); }
+.quest-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.quest-bar.big { height: 14px; }
+.quest-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--science), var(--maths)); transition: width .6s ease; }
+.quest-trail { display: grid; gap: 22px; grid-template-columns: 1fr; position: relative; }
+.quest-trail::before { content: ""; position: absolute; left: 34px; top: 20px; bottom: 20px; border-left: 4px dashed var(--line); z-index: 0; }
+.quest { position: relative; z-index: 1; display: grid; gap: 8px; padding: 12px 14px 14px; border-radius: var(--radius); background: var(--surface); border: 3px solid var(--line); max-width: 560px; }
+.quest:nth-child(even) { margin-left: clamp(0px, 12vw, 120px); }
+.quest.all { border-color: var(--science); }
+.quest.locked { opacity: .6; }
+.quest .stone { width: 100%; }
+.quest-count { margin: 0; font-weight: 800; color: var(--muted); font-size: .95rem; }
+.quest-need { margin: 0; font-weight: 700; font-size: .9rem; color: var(--muted); }
+.quest-pips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pip { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1rem; border: 3px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font-family: inherit; }
+.pip:disabled { cursor: default; }
+.pip.ok { background: var(--science); border-color: var(--science); color: #fff; }
+.pip.now { border-color: var(--maths); box-shadow: 0 0 0 4px color-mix(in srgb, var(--maths) 25%, transparent); }
+[data-motion="full"] .pip.now { animation: pipPulse 1.6s ease-in-out infinite !important; }
+@keyframes pipPulse { 50% { transform: scale(1.12); } }
+.quest-pips.small { justify-content: center; }
+.quest-pips.small .pip { width: 32px; height: 32px; font-size: .85rem; cursor: default; }
+.quest-mini { display: grid; gap: 8px; justify-items: center; }
+.quest-mini p { margin: 0; font-weight: 800; }
