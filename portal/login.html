@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sign in · India games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Fredoka:wght@500;600;700&family=Hind:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/portal/css/portal.css">
+</head>
+<body>
+<main class="portal">
+  <div class="langs" role="group" aria-label="Language / भाषा"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="hi" lang="hi">हिन्दी</button></div>
+  <section class="card signin">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">🎓</span>
+      <h1 data-p="Games for All Graders · India">Games for All Graders · India</h1>
+      <p class="muted" data-p="Sign in to play, keep your stars on any device and see your progress map.">Sign in to play, keep your stars on any device and see your progress map.</p>
+    </div>
+    <p class="msg err" id="err" role="alert"></p>
+    <p class="msg ok" id="ok" role="status"></p>
+    <div id="google-box" hidden>
+      <a class="gbtn" id="google" href="/auth/google">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>
+        <span data-p="Sign in with Google">Sign in with Google</span>
+      </a>
+      <p class="or" data-p="or use email">or use email</p>
+    </div>
+    <div class="tabs" role="tablist" id="tabs">
+      <button type="button" role="tab" aria-selected="true" data-tab="in" data-p="Sign in">Sign in</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="up" data-p="Create account">Create account</button>
+    </div>
+    <form id="form" novalidate>
+      <label class="lab" data-only="up" hidden><span data-p="Name to show">Name to show</span> <input class="field" name="name" autocomplete="name" maxlength="60" data-p-ph="First name or a nickname"></label>
+      <label class="lab"><span data-p="Email">Email</span> <input class="field" name="email" type="email" autocomplete="email" required></label>
+      <label class="lab"><span data-p="Password">Password</span> <input class="field" name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+      <button class="btn primary" type="submit" id="submit" data-p="Sign in">Sign in</button>
+    </form>
+    <p class="fine" data-only="up" hidden data-p="Students under 13: please ask a parent or teacher to create your account.">Students under 13: please ask a parent or teacher to create your account.</p>
+    <p class="fine" data-only="in" data-p="Forgot your password? Ask your teacher or the academy admin to reset it.">Forgot your password? Ask your teacher or the academy admin to reset it.</p>
+  </section>
+</main>
+<script src="/portal/js/portal-i18n.js"></script>
+<script src="/portal/js/login.js"></script>
+</body>
+</html>
