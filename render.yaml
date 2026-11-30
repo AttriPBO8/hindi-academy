@@ -1,0 +1,24 @@
+# Render blueprint: one free web service for the India (English / Hindi) games with sign-in.
+# Fill in the sign-in settings under the service's Environment tab (see README, "Sign-in, progress maps and admin portal").
+services:
+  - type: web
+    name: hindi-academy
+    runtime: node
+    plan: free
+    buildCommand: echo "Nothing to build"
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false

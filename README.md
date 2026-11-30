@@ -1,7 +1,7 @@
 # Games for All Graders · India (English / हिन्दी)
 
 A separate website for India, built from the free preview games. It does not change the five-country site.
-18 free quiz games (Maths, Science, Geography; 2 per subject for each of Classes 1–4, 5–8 and 9–12), 5 levels each plus 2 bonus levels earned by giving feedback. No sign-up, no server. Stars, likes and the empathy-test log stay in the player's own browser.
+18 free quiz games (Maths, Science, Geography; 2 per subject for each of Classes 1–4, 5–8 and 9–12), 5 levels each plus 2 bonus levels earned by giving feedback. When hosted with the small server in `server/`, learners sign in (Google or email), their progress is saved to their account, each learner has a progress map and admins get a portal to review everyone (see "Sign-in, progress maps and admin portal" below). Opening the files directly still works without an account, with stars kept in the browser.
 
 ## Language: English or Hindi
 - `index.html` is the first page. The player picks **English** or **हिन्दी**. The choice is saved on the device (`gfa:lang`) and can be changed from "Change language / भाषा बदलें" at the top of the games page.
@@ -61,7 +61,46 @@ If a player does nothing for 10 seconds, bouncing arrows point at the next step 
 The country page and every country hub have a "❓ How to play" button. It plays a 10-second animation: pick a game, tap the right answer, get 2 of 3 right to clear the level, and the next level opens. It plays by itself the first time someone opens a menu page on a device, and "Watch again" replays it. In Calm mode the scenes fade instead of the pointer moving.
 
 ## Hosting
-Plain static files. Upload the whole folder to any web host (GitHub Pages, Netlify, school web space). Opening `index.html` directly from a computer also works.
+With sign-in (recommended): host it on Render with the included server, as described in the next section. Without sign-in: the games are still plain static files, so any web host (GitHub Pages, Netlify, school web space) or opening `index.html` directly works, but there are then no accounts, progress maps or admin portal.
+
+## Sign-in, progress maps and admin portal
+Served by `server/server.js` (Node.js 18+, nothing to install; start with `npm start`, then open http://localhost:3000). Every page needs a signed-in account. All of it is in English and Hindi and follows the learner's language choice; the sign-in page also has an English / हिन्दी switch.
+
+| Page | Who | What it shows |
+|---|---|---|
+| `/login` | everyone | Sign in with Google, or create an account / sign in with email and password. |
+| `/progress` | every learner | Stars, levels done (of 90), games finished, right-answer rate, quest quizzes cleared, a ring per class group, a bar per subject, a 5-stone trail for each game and recent levels. Tap a game to play. Also: change name, add or change a password. |
+| `/admin` | admins | Every account with last active, levels, stars and right-answer rate. Search, filters, sorting, CSV download. Select a learner to see their progress map and to make or remove an admin, switch the account off or on, sign them out everywhere, reset their password (one-time temporary password) or delete the account. |
+| `/admin.html` | admins | The existing likes and feedback report card. |
+
+Each level and each Hindi quest quiz a learner plays is saved to their account, so their stars and quest ticks follow them to any device. When someone else signs in on a shared computer, the previous learner's stars are cleared from that browser. Stars earned before signing in on a device are added to the account the first time someone signs in there.
+
+### Put it online on Render (free plan)
+1. Sign in at **render.com** with GitHub and choose **New → Blueprint**. Pick the `hindi-academy` repository and press **Apply**. `render.yaml` creates a free web service called `hindi-academy` and makes a `SESSION_SECRET`. Render then asks for the other settings; you can fill them in now or later under the service's **Environment** tab. Note the address Render gives the site, for example `https://hindi-academy.onrender.com`.
+2. **Accounts store (Upstash, free).** Render's free plan has no lasting disk, so files on the server are wiped on every restart. Sign up at **upstash.com**, choose **Create database → Redis**, free plan, region closest to your Render region. On the database page, copy the **REST** values into `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. (Already using one Upstash database for another site? Set `STORE_PREFIX=india:` so the two never mix.)
+3. **Sign in with Google.** At **console.cloud.google.com** create a project, set up the **OAuth consent screen** (External, app name, support email, then **Publish app**), then **Credentials → Create credentials → OAuth client ID → Web application** with:
+   - Authorised JavaScript origin: your Render address, e.g. `https://hindi-academy.onrender.com`
+   - Authorised redirect URI: the same address plus `/auth/google/callback`
+   - (optional, for testing on your computer) `http://localhost:3000` and `http://localhost:3000/auth/google/callback`
+
+   Copy the **Client ID** and **Client secret** into `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+4. **Admins.** Set `ADMIN_EMAILS` to your Gmail address (comma-separate several). Those people become admins when they sign in with Google, and nobody can claim those emails with a password.
+5. Save. Render redeploys by itself. Open the site, press **Sign in with Google**, and an **Admin** button appears in the top bar.
+
+Optional settings: `EMAIL_SIGNUP=off` (only Google can create accounts), `LOGIN_REQUIRED=off` (play without an account), `PUBLIC_URL=https://your.domain` (if you add your own domain; add it to the Google client too). The free plan sleeps after about 15 minutes without visitors, so the first visit after a quiet spell takes up to a minute.
+
+### Safety and privacy
+- Saved per account: name, email, how they sign in, and per game the stars per level, quest quizzes cleared, attempts and right answers, plus the last 150 level results. No photos, ages or free text.
+- Passwords are stored as salted scrypt hashes. Sign-in is a signed, HttpOnly cookie that lasts 30 days. Repeated wrong passwords are slowed down.
+- Email accounts are not email-verified (there is no mail service). If someone later signs in with Google using the same email, Google proves ownership and the old password is removed.
+- There is no "forgot password" email: an admin presses **Reset password** and passes on the temporary password, and the learner is asked to choose a new one.
+- Under-13s: have a parent or teacher create the account and get consent before collecting progress (India's Digital Personal Data Protection Act 2023 needs verifiable parental consent for children's data).
+- An email account can also be made an admin from a terminal on your own computer with the same Upstash settings: `node server/accounts/make-admin.js person@example.com`.
+
+### Files
+- `server/server.js`: serves the site, the sign-in pages and the API. `server/accounts/auth.js`: Google sign-in, passwords, sessions, admin API. `server/accounts/store.js`: Upstash or local JSON file (`server/data/accounts.json`, for your own computer only).
+- `portal/`: `login.html`, `progress.html`, `admin.html`, `css/portal.css`, and `js/` (`account.js` adds the account bar and syncs stars; `progress-map.js` draws the map; `portal-i18n.js` holds the Hindi text for all of these).
+- `js/quiz-engine.js` has one added line that sends each finished level to the account when someone is signed in.
 
 ## Empathy testing (likes, engagement log, rewards)
 Players can tap **👍 Like** or **👎 Not for me** on every question, level, game and story clip, then optionally tap a reason (Fun, I learned something, Nice pictures / Too hard, Too easy, Confusing, Boring). No typing and no names.

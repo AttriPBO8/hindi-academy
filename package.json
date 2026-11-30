@@ -1,0 +1,8 @@
+{
+  "name": "india-games-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "English / Hindi learning games for India with sign-in, progress maps and an admin portal. No dependencies to install.",
+  "scripts": { "start": "node server/server.js" },
+  "engines": { "node": ">=18" }
+}

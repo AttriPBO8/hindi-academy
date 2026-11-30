@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>My progress map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Fredoka:wght@500;600;700&family=Hind:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/portal/css/portal.css">
+</head>
+<body>
+<main class="portal">
+  <div class="langs" role="group" aria-label="Language / भाषा"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="hi" lang="hi">हिन्दी</button></div>
+  <header class="head">
+    <p class="eyebrow" data-p="My progress map">My progress map</p>
+    <h1 id="hello" data-p="Your learning map">Your learning map</h1>
+    <p class="lede" data-p="Every game, level and star you have earned, in every class group. Tap a game to keep playing.">Every game, level and star you have earned, in every class group. Tap a game to keep playing.</p>
+  </header>
+  <div id="map"><p class="empty" data-p="Loading your map…">Loading your map…</p></div>
+  <section class="card" id="account">
+    <h2 data-p="My account">My account</h2>
+    <p class="msg err" id="acct-err" role="alert"></p>
+    <p class="msg ok" id="acct-ok" role="status"></p>
+    <form id="name-form" class="row">
+      <label class="lab" style="flex:1;min-width:220px"><span data-p="Name to show">Name to show</span> <input class="field" name="name" maxlength="60"></label>
+      <button class="btn small" type="submit" style="align-self:end" data-p="Save name">Save name</button>
+    </form>
+    <form id="pw-form" style="display:grid;gap:10px">
+      <p class="note" id="pw-note"></p>
+      <div class="row">
+        <label class="lab" id="cur-lab" style="flex:1;min-width:200px"><span data-p="Current password">Current password</span> <input class="field" name="current" type="password" autocomplete="current-password"></label>
+        <label class="lab" style="flex:1;min-width:200px"><span data-p="New password">New password</span> <input class="field" name="password" type="password" autocomplete="new-password" minlength="8"></label>
+      </div>
+      <div><button class="btn small" type="submit" id="pw-btn">Save password</button></div>
+    </form>
+  </section>
+</main>
+<script src="/portal/js/progress-map.js"></script>
+<script src="/portal/js/progress.js"></script>
+</body>
+</html>

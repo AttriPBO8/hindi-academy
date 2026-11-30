@@ -541,7 +541,7 @@
       </header>
       ${Empathy.hubStrip(code)}
       ${bands}
-      <footer class="foot">${T("No sign-up needed. Stars are saved on this device only.")}${Empathy.privacyNote()}</footer>`;
+      <footer class="foot">${T(window.Account ? "Your stars are saved to your account, on every device." : "No sign-up needed. Stars are saved on this device only.")}${Empathy.privacyNote()}</footer>`;
     bindPrefs(app);
     Empathy.bindPrivacy(app, () => renderHub(code));
     bindHowTo(app);
@@ -759,6 +759,8 @@
       Empathy.log("level_end", { g: gameId, l: i, score: state.score, of: qn, pass: passed ? 1 : 0, stars: earned });
       if (isBonus(i)) { if (earned > bonusStars[i - LEVELS]) { bonusStars[i - LEVELS] = earned; store.set(bonusKey, bonusStars); } }
       else if (earned > stars[i]) { stars[i] = earned; store.set(progressKey(code, gameId), stars); }
+      // Signed in through the site's server: save this attempt to the learner's account (portal/js/account.js).
+      if (window.Account) window.Account.levelDone({ country: code, game: gameId, bonus: isBonus(i), level: isBonus(i) ? i - LEVELS : i, score: state.score, of: qn, stars: earned, quiz: isBonus(i) ? null : state.quiz, quizzes: isBonus(i) ? 1 : QN[i] });
       const allDone = levels.every((_, k) => cleared(k));
       if (passed && i === LEVELS - 1 && allDone && (wasNew || !quest)) return showFinish();
       // Variant B: one short review card at the end of the level, instead of a button under every question.

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin portal · India</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Fredoka:wght@500;600;700&family=Hind:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/portal/css/portal.css">
+</head>
+<body>
+<main class="portal">
+  <div class="langs" role="group" aria-label="Language / भाषा"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="hi" lang="hi">हिन्दी</button></div>
+  <header class="head">
+    <p class="eyebrow" data-p="Admin portal">Admin portal</p>
+    <h1 data-p="Every learner's progress">Every learner's progress</h1>
+    <p class="lede" data-p="Everyone who has signed in, how far they have got, and their own progress map. Select a person to see their map and manage their account.">Everyone who has signed in, how far they have got, and their own progress map. Select a person to see their map and manage their account.</p>
+  </header>
+  <p class="msg err" id="err" role="alert"></p>
+  <div class="kpis" id="kpis"></div>
+  <section class="card">
+    <div class="row">
+      <input class="field" id="search" type="search" data-p-ph="Search by name or email" data-p-label="Search by name or email" style="flex:1;min-width:200px;width:auto">
+      <div class="pills" id="filter">
+        <button class="pill" type="button" data-f="all" aria-pressed="true" data-p="Everyone">Everyone</button>
+        <button class="pill" type="button" data-f="active" data-p="Active this week">Active this week</button>
+        <button class="pill" type="button" data-f="admin" data-p="Admins">Admins</button>
+        <button class="pill" type="button" data-f="off" data-p="Switched off">Switched off</button>
+      </div>
+      <button class="btn small" type="button" id="csv">⬇ <span data-p="Download CSV">Download CSV</span></button>
+      <button class="btn small ghost" type="button" id="reload">↻ <span data-p="Refresh">Refresh</span></button>
+    </div>
+    <div class="tablewrap"><table class="users">
+      <thead><tr>
+        <th><button data-sort="name" data-p="Name">Name</button></th><th><button data-sort="email" data-p="Email">Email</button></th><th data-p="Sign-in">Sign-in</th>
+        <th><button data-sort="last" data-p="Last active">Last active</button></th><th><button data-sort="levels" data-p="Levels done">Levels done</button></th>
+        <th><button data-sort="stars" data-p="Stars">Stars</button></th><th><button data-sort="acc" data-p="Right answers">Right answers</button></th><th><button data-sort="created" data-p="Joined">Joined</button></th>
+      </tr></thead>
+      <tbody id="rows"><tr><td colspan="8" class="empty" data-p="Loading…">Loading…</td></tr></tbody>
+    </table></div>
+    <p class="note" id="store-note"></p>
+  </section>
+  <section class="card detail" id="detail" hidden></section>
+  <p class="note"><span data-p="Looking for the likes and feedback report?">Looking for the likes and feedback report?</span> <a href="/admin.html" data-p="Open the Empathy report card">Open the Empathy report card</a></p>
+</main>
+<script src="/portal/js/progress-map.js"></script>
+<script src="/portal/js/admin-portal.js"></script>
+</body>
+</html>

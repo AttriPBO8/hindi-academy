@@ -16,6 +16,7 @@
     "Every game has 5 levels. Get {a} of {b} right to unlock the next one. Questions and answers are shuffled each time you play.":
       "हर खेल में 5 स्तर हैं। अगला स्तर खोलने के लिए {b} में से {a} सही करें। हर बार खेलने पर प्रश्न और उत्तर बदल जाते हैं।",
     "No sign-up needed. Stars are saved on this device only.": "साइन-अप की ज़रूरत नहीं। आपके सितारे केवल इसी डिवाइस पर सहेजे जाते हैं।",
+    "Your stars are saved to your account, on every device.": "आपके सितारे आपके खाते में सहेजे जाते हैं, हर डिवाइस पर।",
     "Tap to carry on with your game": "अपना खेल जारी रखने के लिए यहाँ टैप करें",
     "Tap a game to play": "खेलने के लिए किसी खेल पर टैप करें",
     "Ages 6–10": "आयु 6–10", "Ages 10–14": "आयु 10–14", "Ages 14–18": "आयु 14–18",
