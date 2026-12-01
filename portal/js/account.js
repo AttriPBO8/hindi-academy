@@ -34,7 +34,10 @@
       if (m[3] === ":bonus") local[key].b = v; else if (m[3] === ":quests") local[key].q = v.map((row) => (Array.isArray(row) ? row.map((x) => (x ? 1 : 0)) : [])); else local[key].s = v;
     }
     // Stars earned here by this same person (or before anyone signed in on this browser) are kept and sent up.
-    const mine = owner === U.id || owner === null;
+    // Recovery: a brand-new account with nothing saved yet also keeps stars left by an older account on this browser.
+    // This brings progress back after the account store was wiped (for example Render restarting without Upstash).
+    const freshAccount = !Object.keys(server).length && U.created && Date.now() - U.created < 24 * 3600 * 1000;
+    const mine = owner === U.id || owner === null || freshAccount;
     const up = [];
     if (mine) for (const [key, it] of Object.entries(local)) {
       const sv = server[key] || { s: [], b: [], q: [] };
