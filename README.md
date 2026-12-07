@@ -112,14 +112,14 @@ Each game has two bonus levels: **Mixed Challenge** (5 mixed questions from all 
 - 👎 earns exactly the same as 👍, so children are never paid for praise.
 - One vote per thing counts; changing a vote adds nothing. No timers, streaks or anything that can be lost.
 
-### Country versions and the A/B test
-Set in `VERSIONS` at the top of `js/empathy.js`. Each country has its own reward token (Canada 🍁 maple leaves, USA 🌟 bright sparks, UK 🌼 daisies, Australia 🐚 shells, New Zealand 🪶 feathers), greeting (G'day, Kia ora…) and badge names, on top of the existing spelling, money and grade labels. Each country also runs an A/B test on *when* to ask for feedback:
+### Rewards, language and the A/B test
+Set in `VERSIONS` at the top of `js/empathy.js`. This site is India only: the reward token is 🪷 lotus flowers, with a Namaste greeting and badge names (in Hindi when the player chose Hindi). Every logged event records the player's language (`lg`: `en` or `hi`) so the report card can compare English and Hindi players. The site also runs an A/B test on *when* to ask for feedback:
 - **Design A**: 👍 👎 under every question, right after answering.
 - **Design B**: one short review card at the end of each level.
-Devices are split at random and stay in their group. Set `force: "A"` for a country to switch everyone, or add `?variant=A` / `?variant=B` to a page address to pin a test device.
+Devices are split at random and stay in their group. Set `force: "A"` to switch everyone, or add `?variant=A` / `?variant=B` to a page address to pin a test device.
 
 ### Admin report card (`admin.html`)
-Sorts everything into **1. Behaviours to encourage** (graded A–D: retrying after a miss, finishing levels, giving feedback, honest dislikes, giving reasons, watching the story, bonus play, trying several games, coming back another day), **2. Designs and ideas that work** and **3. Fix or remove** (disliked, too hard, too easy, players leaving, story clips skipped), each with a suggested next step. It also compares the five countries and Designs A and B. Filter by country and design. Thresholds are in `RULES` at the top of `js/admin.js`. "Show demo data" fills it with made-up players so you can see how it reads.
+Sorts everything into **1. Behaviours to encourage** (graded A–D: retrying after a miss, finishing levels, giving feedback, honest dislikes, giving reasons, watching the story, bonus play, trying several games, coming back another day), **2. Designs and ideas that work** and **3. Fix or remove** (disliked, too hard, too easy, players leaving, story clips skipped), each with a suggested next step. It also compares English and Hindi players, and Designs A and B. Filter by language and design. Logs saved before the language was recorded show as "Not recorded". Thresholds are in `RULES` at the top of `js/admin.js`. "Show demo data" fills it with made-up players so you can see how it reads.
 
 **Collecting data from a test:** on each test device open `admin.html` and press *Export this data*; then on your computer open `admin.html` and *Import test files* (many at once). *Download report* gives a CSV for spreadsheets.
 
