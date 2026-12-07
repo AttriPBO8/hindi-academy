@@ -1,6 +1,6 @@
 /* ADMIN REPORT CARD — turns the empathy-test log into three lists:
  *   1. Behaviours to encourage   2. What works well   3. Fix or remove
- * plus a country comparison and the A/B feedback-design test.
+ * plus an English vs Hindi comparison and the A/B feedback-design test. This site is India only.
  * Data comes from this device's log plus any exported files you import. Nothing is uploaded.
  * The rules (thresholds) are in RULES below so you can tune them. */
 (function () {
@@ -23,7 +23,10 @@
     "Boring": "Add a story hook, a character or a more surprising picture.",
     "Too long": "Cut the clip to under 30 seconds and show the action sooner."
   };
-  const COUNTRY_NAMES = { ca: "Canada", us: "USA", uk: "UK", au: "Australia", nz: "New Zealand", in: "India" };
+  /* India only. Players choose English or Hindi, so the report splits by language.
+   * Events saved before the language was recorded show as "Not recorded". */
+  const LANG_NAMES = { en: "English", hi: "Hindi (हिंदी)" };
+  const langOf = (e) => (e.lg === "hi" || e.lg === "en" ? e.lg : "none");
   const GAME = Object.fromEntries(window.GAMES.map((g) => [g.id, g]));
   const LEVELS = Academy.LEVELS;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
@@ -32,7 +35,7 @@
 
   let imported = [];      // events from imported files
   let demo = null;        // demo events (never saved)
-  const filter = { c: "all", x: "all" };
+  const filter = { lg: "all", x: "all" };
 
   function localEvents() { return Empathy.exportData().events; }
   function allEvents() {
@@ -73,7 +76,7 @@
     }
     for (const e of Object.values(lastVote)) {           // only the latest vote per device counts
       const it = item(e.item, { kind: e.k, g: e.g, l: e.l });
-      if (e.label && (!it.label || e.k !== "question" || e.c === "us")) it.label = it.label || e.label;
+      if (e.label && (!it.label || (e.lg === "en" && it.lg !== "en"))) { it.label = e.label; it.lg = e.lg; }   // prefer English wording
       if (e.v === 1) it.up++; else { it.down++; beh.downs++; }
       if (e.r) { it.reasons[e.r] = (it.reasons[e.r] || 0) + 1; beh.reasons++; }
       beh.votes++; if (e.k === "question") beh.qVotes++;
@@ -146,7 +149,7 @@
   }
 
   /* ---------- render ---------- */
-  function filtered(evs) { return evs.filter((e) => (filter.c === "all" || e.c === filter.c) && (filter.x === "all" || e.x === filter.x)); }
+  function filtered(evs) { return evs.filter((e) => (filter.lg === "all" || langOf(e) === filter.lg) && (filter.x === "all" || e.x === filter.x)); }
   const kindIcon = { question: "❓", level: "🪜", game: "🎮", video: "🎬" };
 
   function itemCard(it) {
@@ -207,7 +210,8 @@
     const works = by("works").sort((x, y) => y.like - x.like || y.votes - x.votes);
     const watch = by("watch").sort((x, y) => y.votes - x.votes);
     const bh = behaviours(beh);
-    const countries = Object.keys(COUNTRY_NAMES);
+    const langs = Object.keys(LANG_NAMES).concat(evs.some((e) => langOf(e) === "none") ? ["none"] : []);
+    const langName = (k) => LANG_NAMES[k] || "Not recorded";
     const devs = new Set(evs.map((e) => e.d)).size;
 
     $("#source").innerHTML = demo
@@ -242,13 +246,14 @@
       <details class="rc"><summary><h2>Watching: not enough data yet <span class="count">${watch.length}</span></h2></summary>
         <div class="cards">${watch.slice(0, 60).map(itemCard).join("")}</div></details>
       <section class="rc">
-        <h2>Country by country</h2>
-        ${table(compareRows(filter.x === "all" ? evs : evs.filter((e) => e.x === filter.x), "c", countries, (k) => COUNTRY_NAMES[k]), "Country")}
+        <h2>English vs Hindi</h2>
+        <p class="muted">How players who chose English compare with players who chose Hindi.</p>
+        ${table(compareRows((filter.x === "all" ? evs : evs.filter((e) => e.x === filter.x)).map((e) => Object.assign({}, e, { lg: langOf(e) })), "lg", langs, langName), "Language")}
       </section>
       <section class="rc">
         <h2>A/B test: when to ask for feedback</h2>
-        <p class="muted"><b>Design A</b> shows 👍 👎 under every question. <b>Design B</b> shows one short review at the end of each level. Each device is put in one design at random (per country, set in js/empathy.js).</p>
-        ${(() => { const rows = compareRows(filter.c === "all" ? evs : evs.filter((e) => e.c === filter.c), "x", ["A", "B"], (k) => "Design " + k); return table(rows, "Design") + `<p class="verdict">${esc(abVerdict(rows))}</p>`; })()}
+        <p class="muted"><b>Design A</b> shows 👍 👎 under every question. <b>Design B</b> shows one short review at the end of each level. Each device is put in one design at random (set in js/empathy.js).</p>
+        ${(() => { const rows = compareRows(filter.lg === "all" ? evs : evs.filter((e) => langOf(e) === filter.lg), "x", ["A", "B"], (k) => "Design " + k); return table(rows, "Design") + `<p class="verdict">${esc(abVerdict(rows))}</p>`; })()}
       </section>`;
     window._lastItems = items;
   }
@@ -259,10 +264,10 @@
     const bad = (id) => parseInt(Empathy.hash(id), 36) % 7 === 0;   // some items are "designed" to be disliked
     const hard = (id) => parseInt(Empathy.hash(id + "h"), 36) % 9 === 0;
     for (let p = 0; p < 160; p++) {
-      const d = "demo-" + p, c = Object.keys(COUNTRY_NAMES)[p % 5], x = p % 2 ? "A" : "B";
+      const d = "demo-" + p, c = "in", lg = p % 3 ? "en" : "hi", x = p % 2 ? "A" : "B";
       let n = 0, t = now - (14 - (p % 14)) * 864e5;
       const s = "s-" + p;
-      const push = (e, data) => out.push(Object.assign({ t: (t += 4000 + rnd() * 9000), n: ++n, d, s, c, x, e }, data));
+      const push = (e, data) => out.push(Object.assign({ t: (t += 4000 + rnd() * 9000), n: ++n, d, s, c, lg, x, e }, data));
       const vote = (item, k, g, l, label, pLike, reasonsDown) => {
         const v = rnd() < pLike ? 1 : -1;
         const r = rnd() < 0.4 ? (v === 1 ? ["Fun", "I learned something", "Nice pictures"][Math.floor(rnd() * 3)] : reasonsDown[Math.floor(rnd() * reasonsDown.length)]) : null;
@@ -329,7 +334,7 @@
       el.innerHTML = opts.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${filter[key] === v}">${l}</button>`).join("");
       el.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; filter[key] = b.dataset.v; el.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); };
     };
-    tabs("#f-country", [["all", "All countries"]].concat(Object.entries(COUNTRY_NAMES)), "c");
+    tabs("#f-lang", [["all", "Both languages"]].concat(Object.entries(LANG_NAMES)), "lg");
     tabs("#f-variant", [["all", "Both designs"], ["A", "Design A"], ["B", "Design B"]], "x");
     $("#btn-demo").onclick = () => { demo = makeDemo(); render(); };
     $("#btn-export").onclick = () => { const d = Empathy.exportData(); d.events = d.events.concat(imported); download(`empathy-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(d), "application/json"); };

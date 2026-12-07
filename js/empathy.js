@@ -13,22 +13,13 @@
  *   - Rewards never expire, nothing is lost, there are no timers or streaks.
  */
 (function () {
-  /* ---------- per-country versions ----------
-   * Each country gets its own reward token, greeting and badge names, and its own A/B test split.
-   * variants: which feedback designs run in that country. "A" = a like button under every question,
-   * "B" = one short review card at the end of each level. force: set "A" or "B" to switch a whole country.
-   * A facilitator can also add ?variant=A or ?variant=B to any page URL to pin this device. */
+  /* ---------- version settings (India only) ----------
+   * Reward token, greeting and badge names, and the A/B test split.
+   * variants: which feedback designs run. "A" = a like button under every question,
+   * "B" = one short review card at the end of each level. force: set "A" or "B" to switch every device.
+   * A facilitator can also add ?variant=A or ?variant=B to any page URL to pin this device.
+   * Each event also records the player's language (lg: "en" or "hi") for the admin report. */
   const VERSIONS = {
-    ca: { token: "🍁", tokenName: "maple leaves", greet: "Hey there, explorer!", variants: ["A", "B"], force: null,
-          badges: ["Trail Helper", "Game Tester", "Junior Game Designer"] },
-    us: { token: "🌟", tokenName: "bright sparks", greet: "Hi there, explorer!", variants: ["A", "B"], force: null,
-          badges: ["Trail Helper", "Game Tester", "Junior Game Designer"] },
-    uk: { token: "🌼", tokenName: "daisies", greet: "Hello, explorer!", variants: ["A", "B"], force: null,
-          badges: ["Trail Helper", "Game Tester", "Junior Game Designer"] },
-    au: { token: "🐚", tokenName: "shells", greet: "G'day, explorer!", variants: ["A", "B"], force: null,
-          badges: ["Trail Helper", "Game Tester", "Junior Game Designer"] },
-    nz: { token: "🪶", tokenName: "feathers", greet: "Kia ora, explorer!", variants: ["A", "B"], force: null,
-          badges: ["Trail Helper", "Game Tester", "Junior Game Designer"] },
     in: { token: "🪷", tokenName: "lotus flowers", greet: "Namaste, explorer!", variants: ["A", "B"], force: null,
           badges: ["Trail Helper", "Game Tester", "Junior Game Designer"] }
   };
@@ -67,9 +58,9 @@
   if (!session) { session = "s-" + Math.random().toString(36).slice(2, 8); try { sessionStorage.setItem("gfa:sess", session); } catch (e) {} }
 
   let country = null;
-  function version(code) { return VERSIONS[code || country] || VERSIONS.ca; }
+  function version(code) { return VERSIONS[code || country] || VERSIONS.in; }
 
-  /* Sticky A/B assignment per device and country. */
+  /* Sticky A/B assignment per device. */
   function variant(code) {
     code = code || country;
     const v = version(code);
@@ -87,7 +78,7 @@
   function log(type, data) {
     if (!loggingOn() || !country) return;
     const seq = (store.get(K.seq) || 0) + 1; store.set(K.seq, seq);
-    const ev = Object.assign({ t: Date.now(), n: seq, d: deviceId(), s: session, c: country, x: variant(), e: type }, data || {});
+    const ev = Object.assign({ t: Date.now(), n: seq, d: deviceId(), s: session, c: country, lg: window.I18N && window.I18N.isHi() ? "hi" : "en", x: variant(), e: type }, data || {});
     const all = store.get(K.ev) || [];
     all.push(ev);
     if (all.length > MAX_EVENTS) all.splice(0, all.length - MAX_EVENTS);
