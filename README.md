@@ -92,7 +92,7 @@ Optional settings: `EMAIL_SIGNUP=off` (only Google can create accounts), `LOGIN_
 ### Safety and privacy
 - Saved per account: name, email, how they sign in, and per game the stars per level, quest quizzes cleared, attempts and right answers, plus the last 150 level results. No photos, ages or free text.
 - Passwords are stored as salted scrypt hashes. Sign-in is a signed, HttpOnly cookie that lasts 30 days. Repeated wrong passwords are slowed down.
-- Email accounts are not email-verified (there is no mail service). If someone later signs in with Google using the same email, Google proves ownership and the old password is removed.
+- Email accounts are not email-verified, but only emails on the academy's list can sign in, and accepting an invite proves the person has that inbox. If someone later signs in with Google using the same email, Google proves ownership and the old password is removed.
 - There is no "forgot password" email: an admin presses **Reset password** and passes on the temporary password, and the learner is asked to choose a new one.
 - Under-13s: have a parent or teacher create the account and get consent before collecting progress (India's Digital Personal Data Protection Act 2023 needs verifiable parental consent for children's data).
 - An email account can also be made an admin from a terminal on your own computer with the same Upstash settings: `node server/accounts/make-admin.js person@example.com`.
@@ -101,6 +101,30 @@ Optional settings: `EMAIL_SIGNUP=off` (only Google can create accounts), `LOGIN_
 - `server/server.js`: serves the site, the sign-in pages and the API. `server/accounts/auth.js`: Google sign-in, passwords, sessions, admin API. `server/accounts/store.js`: Upstash or local JSON file (`server/data/accounts.json`, for your own computer only).
 - `portal/`: `login.html`, `progress.html`, `admin.html`, `css/portal.css`, and `js/` (`account.js` adds the account bar and syncs stars; `progress-map.js` draws the map; `portal-i18n.js` holds the Hindi text for all of these).
 - `js/quiz-engine.js` has one added line that sends each finished level to the account when someone is signed in.
+
+## Running the academy: people, groups, quiz sets, reminders and certificates
+The admin portal (`/admin`) has six tabs. Learners see the results under **My quiz sets** on `/progress`.
+
+| Tab | What an admin can do |
+|---|---|
+| **Learners** | The progress report from before (every account, stars, levels, reset password, and so on). |
+| **People** | The academy's list. Add one person (first name, last name, email) or many at once by pasting or uploading a CSV (`first,last,email,groups`, with several groups separated by `;`; missing groups are created). Send invites by email, or copy an invite link to send yourself. Edit or remove people. |
+| **Groups** | Make groups (for example "Class 7 B") and tick who is in each. |
+| **Quizzes** | Quiz sets: one title per set (in English and Hindi) holding any mix of the built-in games and uploaded quizzes. Three sets are made at the start, one per class group (Classes 1–4, 5–8, 9–12). Upload new quizzes from CSV or JSON (templates on the tab); press **Check** first to see what will be added and any row problems. |
+| **Assign & remind** | Give one or more quiz sets to one or more groups in one go, with a start and due date and reminder rules: N days before the due date, on the due date, N days after the learner's first quiz, and every other day until finished. See each learner's progress, send a reminder now, and see every email sent. |
+| **Certificates** | Every certificate issued, with a link to open or print it. |
+
+**Who can sign in.** Only people on the list (and the `ADMIN_EMAILS` admins) can sign in, with Google or a password. Everyone who already had an account was added to the list automatically the first time the new version started, so nobody is locked out. Removing a person from the list stops them signing in; their progress is kept. `RESTRICT_LOGIN=off` turns the list check off.
+
+**Invites.** An invite email (English and Hindi) has a link to `/login?invite=…`, valid for 30 days. The person can choose a password there or use Sign in with Google with the same email. Their name comes from the list.
+
+**Uploaded quizzes.** Columns (CSV) or fields (JSON): `quiz_title`, `quiz_title_hi`, `subject` (Maths, Science, Geography), `class_group` (1-4, 5-8 or 9-12, or a class number), `level` (1 to 5), `level_name`, `question`, `question_hi`, `option_a` to `option_d` (plus `_hi`), `answer` (A to D, 1 to 4, or the exact text) and `explanation`. Each try asks up to 10 of a level's questions in a random order; 60% clears a level. Uploading a quiz with the same title again replaces it. Hindi is shown when the learner chose Hindi and the Hindi columns are filled.
+
+**Certificates.** A learner earns one certificate per quiz set, when every game (all 5 levels) and every uploaded quiz (all levels) in the set is finished. It is made from their saved results, so learners who had already finished a set get theirs straight away. It shows their name from the list, the set, each item with stars, total stars, right answers and the completion date, and prints on A4 landscape (or save as PDF). Each has a code that anyone can check at `/verify/<code>` (shows only the first name and last initial). Set `CERT_SIGNATORY` for the name printed as signer.
+
+### Emails and the daily reminder run
+1. **Email service (free).** Sign up at **brevo.com** (300 emails a day free). Under **Senders, domains & dedicated IPs** add and confirm the address you want to send from. Under **SMTP & API → API keys** make a key. In Render set `BREVO_API_KEY` to the key and `MAIL_FROM` to the confirmed sender address. (Resend also works: set `RESEND_API_KEY` instead.) Without a key nothing is emailed: the portal shows each invite and reminder as a ready-to-send email link instead.
+2. **Daily run.** Render's free plan sleeps, so a GitHub Action (`.github/workflows/reminders.yml`) wakes the site at 9:00 India time each day and asks it to send the day's reminders. In GitHub open the repository's **Settings → Secrets and variables → Actions** and add `SITE_URL` (for example `https://hindi-academy.onrender.com`) and `CRON_KEY` (copy the value Render made under the service's **Environment** tab). Run it once by hand from the **Actions** tab to check. While the site is awake it also checks every hour between 8 am and 8 pm. Each person gets at most one reminder email a day.
 
 ## Empathy testing (likes, engagement log, rewards)
 Players can tap **👍 Like** or **👎 Not for me** on every question, level, game and story clip, then optionally tap a reason (Fun, I learned something, Nice pictures / Too hard, Too easy, Confusing, Boring). No typing and no names.

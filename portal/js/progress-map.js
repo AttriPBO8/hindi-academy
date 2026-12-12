@@ -103,7 +103,7 @@
       return `<div class="subj"><span>${esc(s === "maths" ? P(c.maths) : P(SUBJ_NAME[s]))}</span><span class="bar"><i style="width:${pct(done, tot)}%;background:var(--${s})"></i></span><span>${pct(done, tot)}%</span></div>`;
     }).join("");
 
-    const title = (id) => { const g = games.find((x) => x.id === id); return g ? g.icon + " " + esc(gTitle(g)) : esc(id); };
+    const title = (id) => { const g = games.find((x) => x.id === id); return g ? g.icon + " " + esc(gTitle(g)) : /^q-/.test(id) ? "📝 " + esc((opts.quizNames || {})[id] || P("Quiz")) : esc(id); };
     const feed = log.length ? `<ul class="feed">${log.slice(0, 25).map((e) => `<li><span>${title(e.g)} · ${esc(e.x ? P("Bonus {n}", { n: e.l + 1 }) : P("Level {n}", { n: e.l + 1 }))}${e.qz != null ? " · " + esc(P("Quiz {n}", { n: e.qz + 1 })) : ""}</span>
         <span>${esc(P("{a}/{b} right", { a: e.sc, b: e.of }))}</span><span class="st">${e.st ? "★".repeat(e.st) : "🌱 " + esc(P("try again"))}</span><span class="when">${esc(ago(e.t))}</span></li>`).join("")}</ul>` : `<p class="empty">${esc(P("No levels played yet."))}</p>`;
 

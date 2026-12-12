@@ -15,10 +15,19 @@
   <div class="langs" role="group" aria-label="Language / भाषा"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="hi" lang="hi">हिन्दी</button></div>
   <header class="head">
     <p class="eyebrow" data-p="Admin portal">Admin portal</p>
-    <h1 data-p="Every learner's progress">Every learner's progress</h1>
-    <p class="lede" data-p="Everyone who has signed in, how far they have got, and their own progress map. Select a person to see their map and manage their account.">Everyone who has signed in, how far they have got, and their own progress map. Select a person to see their map and manage their account.</p>
+    <h1 data-p="Run the academy">Run the academy</h1>
   </header>
   <p class="store-warn" id="store-warn" role="alert" hidden></p>
+  <nav class="admin-tabs" id="admin-tabs" role="tablist" aria-label="Admin sections">
+    <button type="button" role="tab" data-tab="learners">📊 <span data-p="Learners">Learners</span></button>
+    <button type="button" role="tab" data-tab="people">👥 <span data-p="People and invites">People and invites</span></button>
+    <button type="button" role="tab" data-tab="groups">🗂️ <span data-p="Groups">Groups</span></button>
+    <button type="button" role="tab" data-tab="quizzes">📝 <span data-p="Quizzes and quiz sets">Quizzes and quiz sets</span></button>
+    <button type="button" role="tab" data-tab="assign">⏰ <span data-p="Assign and remind">Assign and remind</span></button>
+    <button type="button" role="tab" data-tab="certs">🎓 <span data-p="Certificates">Certificates</span></button>
+  </nav>
+  <div data-panel="learners" class="panel-stack">
+  <p class="lede" data-p="Everyone who has signed in, how far they have got, and their own progress map. Select a person to see their map and manage their account.">Everyone who has signed in, how far they have got, and their own progress map. Select a person to see their map and manage their account.</p>
   <p class="msg err" id="err" role="alert"></p>
   <div class="kpis" id="kpis"></div>
   <section class="card">
@@ -44,9 +53,16 @@
     <p class="note" id="store-note"></p>
   </section>
   <section class="card detail" id="detail" hidden></section>
+  </div>
+  <div data-panel="people" class="panel-stack" hidden></div>
+  <div data-panel="groups" class="panel-stack" hidden></div>
+  <div data-panel="quizzes" class="panel-stack" hidden></div>
+  <div data-panel="assign" class="panel-stack" hidden></div>
+  <div data-panel="certs" class="panel-stack" hidden></div>
   <p class="note"><span data-p="Looking for the likes and feedback report?">Looking for the likes and feedback report?</span> <a href="/admin.html" data-p="Open the Empathy report card">Open the Empathy report card</a></p>
 </main>
 <script src="/portal/js/progress-map.js"></script>
 <script src="/portal/js/admin-portal.js"></script>
+<script src="/portal/js/admin-manage.js"></script>
 </body>
 </html>

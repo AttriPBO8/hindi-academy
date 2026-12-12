@@ -22,3 +22,18 @@ services:
         sync: false
       - key: UPSTASH_REDIS_REST_TOKEN
         sync: false
+      # Emails (invites and reminders). Without a key, the admin portal gives ready-to-send email links instead.
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: Games for All Graders
+      # The daily reminder run (GitHub Actions, .github/workflows/reminders.yml) sends this key.
+      - key: CRON_KEY
+        generateValue: true
+      - key: TIMEZONE
+        value: Asia/Kolkata
+      # Name printed on certificates as the signer.
+      - key: CERT_SIGNATORY
+        sync: false
