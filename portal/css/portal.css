@@ -133,3 +133,7 @@ table.users td.num { font-variant-numeric: tabular-nums; text-align: right; }
 .langs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
 [hidden] { display: none !important; }
+
+/* Big red banner on the admin portal when accounts are not saved in Upstash */
+.store-warn { background: #fde8e8; color: #8a1c1c; border: 2px solid #e05252; border-radius: 12px; padding: 14px 16px; margin: 0 0 18px; font-weight: 600; line-height: 1.5; }
+.store-warn[hidden] { display: none; }

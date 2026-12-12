@@ -22,6 +22,11 @@
       catalog = c; users = d.users;
       $("#store-note").textContent = P(d.store === "upstash" ? "Accounts are saved in Upstash Redis."
         : "⚠️ Accounts are saved in a file on the server. On Render's free plan this file is wiped on every restart: set up Upstash (see the README).");
+      const warn = $("#store-warn");
+      if (warn) {
+        warn.hidden = d.store === "upstash";
+        warn.textContent = P("⚠️ Learner history is NOT being saved permanently. Upstash is not connected, so every account and star is wiped each time Render restarts or goes to sleep. Add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in Render, under Environment.");
+      }
       drawKpis(); drawRows();
     }).catch((e) => {
       if (e.status === 401) location.href = "/login?next=/admin";

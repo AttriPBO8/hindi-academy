@@ -102,7 +102,8 @@ const server = http.createServer(async (req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "no-referrer");
 
-  if (p === "/healthz") return sendJSON(res, 200, { ok: true });
+  // Visit /healthz to check where accounts are saved: "upstash" lasts, "file" is wiped on every Render restart.
+  if (p === "/healthz") return sendJSON(res, 200, { ok: true, store: accounts.kv.kind });
 
   /* ----- sign-in, accounts, progress and admin ----- */
   try {

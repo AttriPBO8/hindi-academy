@@ -82,6 +82,8 @@
     "Accounts": "खाते", "Active in the last 7 days": "पिछले 7 दिनों में सक्रिय", "Have completed a level": "कम से कम एक स्तर पूरा किया",
     "Levels completed in total": "कुल पूरे किए स्तर", "Right answers overall": "कुल सही उत्तर",
     "Accounts are saved in Upstash Redis.": "खाते Upstash Redis में सहेजे जाते हैं।",
+    "⚠️ Learner history is NOT being saved permanently. Upstash is not connected, so every account and star is wiped each time Render restarts or goes to sleep. Add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in Render, under Environment.":
+      "⚠️ सीखने वालों का इतिहास स्थायी रूप से सहेजा नहीं जा रहा है। Upstash जुड़ा नहीं है, इसलिए हर बार Render के रीस्टार्ट होने या सो जाने पर सभी खाते और सितारे मिट जाते हैं। Render में Environment के अंदर UPSTASH_REDIS_REST_URL और UPSTASH_REDIS_REST_TOKEN जोड़ें।",
     "⚠️ Accounts are saved in a file on the server. On Render's free plan this file is wiped on every restart: set up Upstash (see the README).":
       "⚠️ खाते सर्वर की एक फ़ाइल में सहेजे जा रहे हैं। Render के मुफ़्त प्लान पर यह फ़ाइल हर रीस्टार्ट पर मिट जाती है: Upstash चालू करें (README देखें)।",
     "Student": "विद्यार्थी", "Close": "बंद करें", "Off": "बंद",
