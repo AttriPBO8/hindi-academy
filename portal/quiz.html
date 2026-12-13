@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Fredoka:wght@500;600;700&family=Hind:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/portal/css/portal.css">
+</head>
+<body>
+<main class="portal">
+  <div class="langs" role="group" aria-label="Language / भाषा"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="hi" lang="hi">हिन्दी</button></div>
+  <header class="head">
+    <p class="eyebrow" id="q-subject"></p>
+    <h1 id="q-title" data-p="Loading the quiz…">Loading the quiz…</h1>
+    <p class="lede" id="q-lede"></p>
+  </header>
+  <section class="card" id="levels" hidden></section>
+  <section class="card play" id="play" hidden aria-live="polite"></section>
+  <p><a class="btn small" href="/progress#sets" data-p="Back to my quiz sets">Back to my quiz sets</a></p>
+</main>
+<script src="/portal/js/quiz-player.js"></script>
+</body>
+</html>

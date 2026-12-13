@@ -15,7 +15,12 @@
  *   UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN   where accounts are saved (needed on Render's free plan)
  *   STORE_PREFIX                             optional, e.g. "india:" to share one Upstash database with another site
  *   EMAIL_SIGNUP=off                         only Google can create new accounts
- *   LOGIN_REQUIRED=off                       let visitors play without signing in (progress stays in the browser) */
+ *   LOGIN_REQUIRED=off                       let visitors play without signing in (progress stays in the browser)
+ *   RESTRICT_LOGIN=off                       let anyone sign in, not only the people on the admin's list
+ *   BREVO_API_KEY or RESEND_API_KEY, MAIL_FROM, MAIL_FROM_NAME   send invites and reminders by email (server/mailer.js)
+ *   CRON_KEY                                 secret for /api/cron/reminders, which the daily GitHub Action calls
+ *   TIMEZONE                                 for due dates and reminders. Default Asia/Kolkata
+ *   CERT_SIGNATORY, CERT_BRAND               name under the signature line, and the academy name, on certificates */
 "use strict";
 const http = require("http");
 const fs = require("fs");
@@ -23,6 +28,8 @@ const path = require("path");
 const vm = require("vm");
 const { openStore, createAccounts } = require("./accounts/store.js");
 const { createAuth } = require("./accounts/auth.js");
+const { createLearning } = require("./learning.js");
+const { createMailer } = require("./mailer.js");
 
 const PORT = +process.env.PORT || 3000;
 const SITE_DIR = path.resolve(__dirname, "..");
@@ -53,7 +60,14 @@ function loadCatalog() {
 const CATALOG = loadCatalog();
 
 const accounts = createAccounts(openStore());
-const auth = createAuth({ accounts });
+// learning.js keeps the people list, groups, quizzes, quiz sets, reminders and certificates; auth.js asks it who may sign in.
+let learning = null;
+const gate = {
+  listed: (email) => learning.listed(email), signedIn: (u) => learning.signedIn(u),
+  afterProgress: (u) => learning.afterProgress(u), userDeleted: (u) => learning.userDeleted(u)
+};
+const auth = createAuth({ accounts, gate });
+learning = createLearning({ accounts, auth, catalog: CATALOG, mailer: createMailer(), siteDir: SITE_DIR });
 
 /* ---------- HTTP ---------- */
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json",
@@ -102,11 +116,13 @@ const server = http.createServer(async (req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "no-referrer");
 
-  if (p === "/healthz") return sendJSON(res, 200, { ok: true });
+  // Visit /healthz to check where accounts are saved: "upstash" lasts, "file" is wiped on every Render restart.
+  if (p === "/healthz") return sendJSON(res, 200, { ok: true, store: accounts.kv.kind });
 
   /* ----- sign-in, accounts, progress and admin ----- */
   try {
-    if (p.startsWith("/auth/") || p.startsWith("/api/me") || p.startsWith("/api/progress") || p.startsWith("/api/admin") || p === "/api/auth/config") {
+    if (learning.wants(p)) return await learning.handle(req, res, url, p);
+    if (p.startsWith("/auth/") || p.startsWith("/api/me") || p.startsWith("/api/progress") || p.startsWith("/api/admin") || p === "/api/auth/config" || p === "/api/invite") {
       if (await auth.handle(req, res, url, p, ip, { sendJSON, readBody })) return;
     }
   } catch (e) {
@@ -142,11 +158,14 @@ const server = http.createServer(async (req, res) => {
   const inject = user ? accountScript(user, isGamePage ? await accounts.getProgress(user.id) : null) : "";
 
   if (p === "/progress" || p === "/progress/") return serveFile(res, PORTAL_DIR, "progress.html", inject);
+  const page = learning.pageFor(p);
+  if (page) return serveFile(res, PORTAL_DIR, path.basename(page), inject);
   if (p === "/admin" || p === "/admin/") return serveFile(res, PORTAL_DIR, "admin.html", inject);
   if (p === "/") return serveFile(res, SITE_DIR, "index.html", inject);
   return serveFile(res, SITE_DIR, p.slice(1), inject);
 });
 
+learning.setup().catch((e) => console.error("Setting up the people list failed:", e.message));
 server.listen(PORT, () => {
   console.log(`India games site is running on http://localhost:${PORT}`);
   console.log(`Accounts saved in: ${accounts.kv.kind === "upstash" ? "Upstash Redis" : accounts.kv.file + (process.env.RENDER ? "  ⚠️  Render's free plan wipes this file on every restart. Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN." : "")}`);

@@ -1,0 +1,40 @@
+/* Printable completion certificate: A4 landscape. */
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9edf5; color: #1b2540; font: 16px/1.45 "Nunito", "Hind", system-ui, sans-serif; }
+html.lang-hi body { font-family: "Hind", "Nunito", system-ui, sans-serif; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; max-width: 1120px; margin: 0 auto; padding: 12px 16px; }
+.tbtn, .langs button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 16px; border-radius: 999px; border: 2px solid #c9d3e6;
+  background: #fff; color: #1b2540; font: 700 .95rem "Nunito", "Hind", sans-serif; text-decoration: none; cursor: pointer; }
+.tbtn.primary { background: #3461d9; border-color: #3461d9; color: #fff; }
+.langs { display: inline-flex; gap: 4px; }
+.langs button[aria-pressed="true"] { background: #1b2540; color: #fff; border-color: #1b2540; }
+.cert { position: relative; width: min(1120px, 96vw); aspect-ratio: 297 / 210; margin: 0 auto 24px; background: #fffdf7; padding: 2.2%;
+  box-shadow: 0 14px 40px rgba(27, 37, 64, .18); container-type: inline-size; }
+.frame { position: relative; height: 100%; border: .6cqw solid #1f3a7a; outline: .25cqw solid #c99a2e; outline-offset: -1.4cqw; padding: 3.2cqw 5cqw;
+  display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: space-between;
+  background: radial-gradient(circle at 50% 0, rgba(201,154,46,.10), transparent 60%), repeating-linear-gradient(45deg, rgba(31,58,122,.025) 0 2px, transparent 2px 14px); }
+.brand { font: 700 1.6cqw "Fredoka", "Baloo 2", sans-serif; letter-spacing: .06em; color: #1f3a7a; text-transform: uppercase; }
+.kicker { font: 700 3.6cqw "Playfair Display", "Baloo 2", serif; color: #1f3a7a; margin: .4cqw 0 0; line-height: 1.1; }
+.kicker small { display: block; font: 600 1.6cqw "Baloo 2", "Hind", sans-serif; color: #8a6a1c; letter-spacing: .02em; margin-top: .4cqw; }
+.given { font-size: 1.45cqw; color: #59647f; margin: 0; }
+.name { font: 700 4.4cqw "Playfair Display", "Baloo 2", serif; margin: 0; padding: 0 3cqw .2cqw; border-bottom: .2cqw solid #c99a2e; color: #1b2540; }
+.for { font-size: 1.45cqw; color: #59647f; margin: 0; }
+.set { font: 700 2.6cqw "Baloo 2", "Fredoka", sans-serif; color: #1f3a7a; margin: 0; line-height: 1.15; }
+.set small { display: block; font: 600 1.6cqw "Hind", sans-serif; color: #59647f; }
+.items { display: flex; flex-wrap: wrap; justify-content: center; gap: .5cqw .8cqw; max-width: 88%; margin: 0; padding: 0; list-style: none; font-size: 1.1cqw; }
+.items li { border: .12cqw solid #dbe2ef; border-radius: 99px; padding: .15cqw .9cqw; background: #fff; }
+.items li b { color: #c99a2e; }
+.stats { font-size: 1.25cqw; color: #59647f; margin: 0; }
+.foot { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 2cqw; font-size: 1.1cqw; }
+.foot .sig { border-top: .15cqw solid #1b2540; padding-top: .4cqw; }
+.foot .sig b { display: block; font-size: 1.3cqw; }
+.seal { width: 9cqw; height: 9cqw; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, #f3d27a, #c99a2e 70%);
+  color: #5a3d00; font: 800 1.05cqw/1.15 "Fredoka", sans-serif; box-shadow: 0 0 0 .5cqw #fffdf7, 0 0 0 .8cqw #c99a2e; text-transform: uppercase; }
+.seal span { font-size: 2.6cqw; display: block; }
+.code { font: 700 1cqw ui-monospace, Menlo, monospace; color: #59647f; letter-spacing: .08em; }
+.loading, .err { padding: 40px; text-align: center; font-weight: 700; }
+@media print {
+  body { background: #fff; } .noprint, .acct-bar { display: none !important; }
+  .cert { width: 297mm; height: 210mm; margin: 0; box-shadow: none; aspect-ratio: auto; }
+}

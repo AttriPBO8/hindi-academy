@@ -9,6 +9,31 @@
   if (q === "hi" || q === "en") { lang = q; try { localStorage.setItem("gfa:lang", JSON.stringify(q)); } catch (e) {} }
 
   const HI = {
+    // quiz sets, uploaded quizzes and certificates
+    "My quiz sets": "मेरे क्विज़ सेट", "My certificates": "मेरे प्रमाणपत्र", "Finish every quiz in a set to earn a certificate.": "सेट की हर क्विज़ पूरी करें और प्रमाणपत्र पाएँ।",
+    "Assigned to you": "आपको दिया गया", "Due today": "आज अंतिम तिथि", "Due tomorrow": "कल अंतिम तिथि",
+    "Due in {n} days ({d})": "{n} दिन में पूरा करें ({d})", "Overdue since {d}": "{d} से बाकी", "No quiz sets yet.": "अभी कोई क्विज़ सेट नहीं।",
+    "{done} of {total} quizzes finished": "{total} में से {done} क्विज़ पूरी", "{n} of {of} levels": "{of} में से {n} स्तर", "{n}/{of} levels": "{n}/{of} स्तर",
+    "Open my certificate": "मेरा प्रमाणपत्र खोलें", "{stars} of {max} stars": "{max} में से {stars} सितारे", "{n} due soon": "{n} जल्द पूरे करने हैं", "{n} to finish": "{n} पूरे करने हैं",
+    "You finished the quiz set “{t}” and earned a certificate!": "आपने क्विज़ सेट “{t}” पूरा किया और प्रमाणपत्र पाया!",
+    "Loading the quiz…": "क्विज़ खुल रही है…", "Back to my quiz sets": "मेरे क्विज़ सेट पर वापस", "Quiz": "क्विज़", "Classes {b}": "कक्षा {b}",
+    "Quiz not found.": "क्विज़ नहीं मिली।", "Certificate not found.": "प्रमाणपत्र नहीं मिला।",
+    "Clear every level to finish this quiz. You need {pct}% right to clear a level.": "यह क्विज़ पूरी करने के लिए हर स्तर पार करें। एक स्तर पार करने के लिए {pct}% सही उत्तर चाहिए।",
+    "Levels": "स्तर", "{n} questions": "{n} प्रश्न", "{n} of 3 stars": "3 में से {n} सितारे",
+    "Question {n} of {of}": "{of} में से प्रश्न {n}", "Score {s}": "अंक {s}", "Correct!": "सही!", "Not quite.": "सही नहीं।",
+    "Next question": "अगला प्रश्न", "See my result": "मेरा परिणाम देखें", "Level cleared!": "स्तर पार!", "Almost! Try again to clear this level.": "बस थोड़ा और! यह स्तर पार करने के लिए फिर कोशिश करें।",
+    "You got {s} of {of} right.": "आपके {of} में से {s} उत्तर सही रहे।", "Play again": "फिर से खेलें", "Next level": "अगला स्तर", "All levels": "सभी स्तर",
+    "Certificate": "प्रमाणपत्र", "Certificate of Completion": "पूर्णता प्रमाणपत्र", "This certificate is proudly given to": "यह प्रमाणपत्र गर्व के साथ दिया जाता है",
+    "for finishing every quiz in the quiz set": "क्विज़ सेट की हर क्विज़ पूरी करने के लिए", "{right} of {asked} answers right": "{asked} में से {right} उत्तर सही",
+    "Date completed": "पूरा करने की तिथि", "Completed": "पूरा किया", "Signed for the academy": "अकादमी की ओर से हस्ताक्षर",
+    "Certificate code": "प्रमाणपत्र कोड", "Check it at": "यहाँ जाँचें", "Print or save as PDF": "प्रिंट करें या PDF सहेजें",
+    // invites and the academy's list
+    "Welcome, {name}! You are invited to the academy.": "स्वागत है, {name}! आपको अकादमी में आमंत्रित किया गया है।", "Welcome! You are invited to the academy.": "स्वागत है! आपको अकादमी में आमंत्रित किया गया है।",
+    "You already have a password. Sign in below.": "आपका पासवर्ड पहले से बना है। नीचे साइन इन करें।",
+    "Choose a password to join, or use Sign in with Google with {email}.": "जुड़ने के लिए पासवर्ड चुनें, या {email} से Google द्वारा साइन इन करें।", "Choose a password to join.": "जुड़ने के लिए पासवर्ड चुनें।",
+    "Choose a password": "पासवर्ड चुनें", "Join the academy": "अकादमी से जुड़ें", "or": "या",
+    "This email is not on the academy's list. Please ask your teacher or the academy admin to add you.": "यह ईमेल अकादमी की सूची में नहीं है। कृपया अपने शिक्षक या अकादमी एडमिन से आपको जोड़ने को कहें।",
+    "This invite link has expired. Please ask for a new one.": "इस आमंत्रण लिंक की समय-सीमा खत्म हो गई है। कृपया नया लिंक माँगें।",
     // sign-in page
     "Games for All Graders · India": "सभी कक्षाओं के लिए खेल · भारत",
     "Sign in to play, keep your stars on any device and see your progress map.": "खेलने के लिए साइन इन करें। आपके सितारे हर डिवाइस पर रहेंगे और आप अपना प्रगति नक्शा देख सकेंगे।",
@@ -82,6 +107,8 @@
     "Accounts": "खाते", "Active in the last 7 days": "पिछले 7 दिनों में सक्रिय", "Have completed a level": "कम से कम एक स्तर पूरा किया",
     "Levels completed in total": "कुल पूरे किए स्तर", "Right answers overall": "कुल सही उत्तर",
     "Accounts are saved in Upstash Redis.": "खाते Upstash Redis में सहेजे जाते हैं।",
+    "⚠️ Learner history is NOT being saved permanently. Upstash is not connected, so every account and star is wiped each time Render restarts or goes to sleep. Add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in Render, under Environment.":
+      "⚠️ सीखने वालों का इतिहास स्थायी रूप से सहेजा नहीं जा रहा है। Upstash जुड़ा नहीं है, इसलिए हर बार Render के रीस्टार्ट होने या सो जाने पर सभी खाते और सितारे मिट जाते हैं। Render में Environment के अंदर UPSTASH_REDIS_REST_URL और UPSTASH_REDIS_REST_TOKEN जोड़ें।",
     "⚠️ Accounts are saved in a file on the server. On Render's free plan this file is wiped on every restart: set up Upstash (see the README).":
       "⚠️ खाते सर्वर की एक फ़ाइल में सहेजे जा रहे हैं। Render के मुफ़्त प्लान पर यह फ़ाइल हर रीस्टार्ट पर मिट जाती है: Upstash चालू करें (README देखें)।",
     "Student": "विद्यार्थी", "Close": "बंद करें", "Off": "बंद",

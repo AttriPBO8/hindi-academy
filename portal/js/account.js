@@ -34,7 +34,10 @@
       if (m[3] === ":bonus") local[key].b = v; else if (m[3] === ":quests") local[key].q = v.map((row) => (Array.isArray(row) ? row.map((x) => (x ? 1 : 0)) : [])); else local[key].s = v;
     }
     // Stars earned here by this same person (or before anyone signed in on this browser) are kept and sent up.
-    const mine = owner === U.id || owner === null;
+    // Recovery: a brand-new account with nothing saved yet also keeps stars left by an older account on this browser.
+    // This brings progress back after the account store was wiped (for example Render restarting without Upstash).
+    const freshAccount = !Object.keys(server).length && U.created && Date.now() - U.created < 24 * 3600 * 1000;
+    const mine = owner === U.id || owner === null || freshAccount;
     const up = [];
     if (mine) for (const [key, it] of Object.entries(local)) {
       const sv = server[key] || { s: [], b: [], q: [] };
@@ -69,7 +72,7 @@
 
   window.Account = {
     user: U,
-    levelDone(r) { post("/api/progress", r).catch(() => queue(r)); },
+    levelDone(r) { post("/api/progress", r).then((d) => certToast(d && d.certificates)).catch(() => queue(r)); },
     signOut() {
       fetch("/auth/logout", { method: "POST", credentials: "same-origin" }).finally(() => {
         clearLocalProgress(); ls.del("gfa:owner"); ls.del("gfa:pending");
@@ -77,6 +80,20 @@
       });
     }
   };
+
+  /* A finished quiz set earns a certificate: say so with a link. */
+  function certToast(list) {
+    if (!list || !list.length) return;
+    const c = list[0], hi = window.PortalI18N && window.PortalI18N.isHi();
+    const t = document.createElement("div");
+    t.setAttribute("role", "status");
+    t.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;max-width:min(92vw,460px);background:#fff;border:3px solid #e8a400;border-radius:18px;padding:14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.18);font:700 1rem/1.4 var(--body,'Nunito',system-ui,sans-serif);color:#1b2540;text-align:center";
+    t.innerHTML = `🎓 ${esc(P("You finished the quiz set “{t}” and earned a certificate!", { t: hi ? c.title_hi : c.title }))}<br>
+      <a href="/certificate/${esc(c.code)}" style="display:inline-block;margin-top:8px;background:#3461d9;color:#fff;border-radius:999px;padding:8px 16px;text-decoration:none">${esc(P("Open my certificate"))}</a>
+      <button type="button" aria-label="${esc(P("Close"))}" style="position:absolute;top:4px;right:8px;border:0;background:none;font-size:1.2rem;cursor:pointer">×</button>`;
+    t.querySelector("button").addEventListener("click", () => t.remove());
+    document.body.appendChild(t);
+  }
 
   /* ---------- the bar ---------- */
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -111,6 +128,15 @@
       <button type="button" data-signout aria-label="${esc(P("Sign out"))}">↩ <span class="lbl">${esc(P("Sign out"))}</span></button>`;
     bar.querySelector("[data-signout]").addEventListener("click", () => window.Account.signOut());
     document.body.prepend(bar);
+    // Quiz sets still to finish (and how soon they are due) show as a badge next to My progress.
+    fetch("/api/my/summary", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d || !d.open) return;
+      const soon = d.dueSoon && d.dueSoon.length;
+      const a = document.createElement("a");
+      a.href = "/progress#sets"; if (soon) a.className = "warn";
+      a.innerHTML = `📋 <span>${esc(P(soon ? "{n} due soon" : "{n} to finish", { n: soon || d.open }))}</span>`;
+      bar.querySelector('a[href="/progress"]').after(a);
+    }).catch(() => {});
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
 })();

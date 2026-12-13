@@ -59,6 +59,9 @@ function fileStore(file) {
       fs.renameSync(file + ".tmp", file);
     }, 300);
   };
+  // Write any pending change before the server stops (Ctrl+C, or the host restarting it).
+  const flushNow = () => { if (!timer) return; clearTimeout(timer); timer = null; try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(db)); } catch (e) {} };
+  for (const sig of ["SIGINT", "SIGTERM"]) process.once(sig, () => { flushNow(); process.exit(0); });
   const H = (h) => (db.h[h] = db.h[h] || {});
   const api = {
     kind: "file",

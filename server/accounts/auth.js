@@ -9,7 +9,11 @@
  * ends that user's old cookies.
  *
  * Admins: anyone whose Google email is listed in ADMIN_EMAILS, plus anyone an admin promotes in the portal.
- * The emails in ADMIN_EMAILS can only sign in with Google, so nobody can claim them with a password. */
+ * The emails in ADMIN_EMAILS can only sign in with Google, so nobody can claim them with a password.
+ *
+ * Who may sign in: `gate` (server/learning.js) holds the academy's list of people. Anyone not on the list, and not
+ * an admin, is turned away at sign-in and loses access if removed. Invite links (sealed with SESSION_SECRET) let a
+ * listed person create their account with one click. */
 "use strict";
 const crypto = require("crypto");
 
@@ -18,7 +22,7 @@ const OAUTH_COOKIE = "gfa_oauth";
 const SESSION_DAYS = 30;
 const MIN_PASSWORD = 8;
 
-function createAuth({ accounts, log = console.log }) {
+function createAuth({ accounts, gate = null, log = console.log }) {
   let SECRET = process.env.SESSION_SECRET;
   if (!SECRET) {
     SECRET = crypto.randomBytes(32).toString("hex");
@@ -76,12 +80,22 @@ function createAuth({ accounts, log = console.log }) {
 
   /* ---------- sessions ---------- */
   const isAdmin = (u) => !!u && (u.role === "admin" || !!(u.google && ADMIN_EMAILS.has(u.email)));
+  const NOT_LISTED = "This email is not on the academy's list. Please ask your teacher or the academy admin to add you.";
+  // Admins always get in; everyone else must be on the list (when the list is switched on).
+  const allowed = async (u, email) => isAdmin(u) || (!!u && u.role === "admin") || ADMIN_EMAILS.has(email) || !gate || !!(await gate.listed(email));
   async function currentUser(req) {
     const s = unseal(cookies(req)[COOKIE]);
     if (!s) return null;
     const u = await accounts.getUser(s.u);
     if (!u || u.disabled || (u.ver || 0) !== (s.v || 0)) return null;
+    if (!(await allowed(u, u.email))) return null;
     return u;
+  }
+  /* Use the first and last name from the academy's list when the account has no real name yet. */
+  async function applyListedName(u) {
+    const r = gate && (await gate.listed(u.email));
+    const full = r ? [r.first, r.last].filter(Boolean).join(" ").trim() : "";
+    if (full && (!u.name || u.name === u.email.split("@")[0] || u.nameFromList)) { u.name = full.slice(0, 60); u.nameFromList = true; }
   }
   async function startSession(req, res, u) {
     u.lastSeen = Date.now();
@@ -128,6 +142,7 @@ function createAuth({ accounts, log = console.log }) {
     const email = cleanEmail(claims.email);
     let u = (await listGoogle(claims.sub)) || (await accounts.findByEmail(email));
     if (u && u.disabled) return back("This account is switched off. Please contact the academy.");
+    if (!(await allowed(u, email))) return back(NOT_LISTED);
     if (!u) u = { id: newId(), email, created: Date.now(), role: "student", ver: 0 };
     if (u.pass && !u.google) {
       // An email+password account with this address existed before Google confirmed who owns it.
@@ -135,7 +150,9 @@ function createAuth({ accounts, log = console.log }) {
       delete u.pass; u.ver = (u.ver || 0) + 1;
     }
     u.google = claims.sub; u.email = email; u.name = u.name || cleanName(claims.name, email);
+    await applyListedName(u);
     await startSession(req, res, u);
+    if (gate) await gate.signedIn(u);
     await accounts.kv.hset("google", claims.sub, u.id);
     res.writeHead(302, { Location: st.next || "/" });
     res.end();
@@ -174,7 +191,40 @@ function createAuth({ accounts, log = console.log }) {
         return sendJSON(res, 401, { error: u && u.google && !u.pass ? "This email uses Sign in with Google." : "That email and password do not match." }), true;
       }
       if (u.disabled) return sendJSON(res, 403, { error: "This account is switched off. Please contact the academy." }), true;
+      if (!(await allowed(u, u.email))) return sendJSON(res, 403, { error: NOT_LISTED }), true;
+      await applyListedName(u);
       await startSession(req, res, u);
+      if (gate) await gate.signedIn(u);
+      return sendJSON(res, 200, { ok: true, next: safeNext(b.next) }), true;
+    }
+
+    /* ----- invite links: /login?invite=TOKEN ----- */
+    if (p === "/api/invite") {
+      const inv = readInvite(url.searchParams.get("token"));
+      if (!inv) return sendJSON(res, 400, { error: "This invite link has expired. Please ask for a new one." }), true;
+      const r = gate && (await gate.listed(inv.email));
+      if (!r && !ADMIN_EMAILS.has(inv.email)) return sendJSON(res, 403, { error: NOT_LISTED }), true;
+      const u = await accounts.findByEmail(inv.email);
+      return sendJSON(res, 200, { email: inv.email, first: r ? r.first : "", last: r ? r.last : "", hasAccount: !!u, hasPassword: !!(u && u.pass), google: googleOn }), true;
+    }
+    if (p === "/auth/accept-invite" && req.method === "POST") {
+      const b = (await readBody(req)) || {};
+      const inv = readInvite(b.token);
+      if (!inv) return sendJSON(res, 400, { error: "This invite link has expired. Please ask for a new one." }), true;
+      if (ADMIN_EMAILS.has(inv.email)) return sendJSON(res, 400, { error: "This email signs in with Google. Please use the Google button." }), true;
+      if (gate && !(await gate.listed(inv.email))) return sendJSON(res, 403, { error: NOT_LISTED }), true;
+      const pw = String(b.password || "");
+      if (pw.length < MIN_PASSWORD) return sendJSON(res, 400, { error: `Please use at least ${MIN_PASSWORD} characters for the password.` }), true;
+      let u = await accounts.findByEmail(inv.email);
+      if (u && u.disabled) return sendJSON(res, 403, { error: "This account is switched off. Please contact the academy." }), true;
+      if (u && u.pass) return sendJSON(res, 400, { error: "There is already an account with this email. Sign in instead." }), true;
+      // The invite went to this inbox, so whoever holds it owns the email: they may set the first password.
+      if (!u) u = { id: newId(), email: inv.email, name: "", role: "student", created: Date.now(), ver: 0 };
+      u.pass = await hashPassword(pw); u.verified = true;
+      await applyListedName(u);
+      if (!u.name) u.name = cleanName(b.name, inv.email);
+      await startSession(req, res, u);
+      if (gate) await gate.signedIn(u);
       return sendJSON(res, 200, { ok: true, next: safeNext(b.next) }), true;
     }
 
@@ -187,8 +237,13 @@ function createAuth({ accounts, log = console.log }) {
       if (pw.length < MIN_PASSWORD) return sendJSON(res, 400, { error: `Please use at least ${MIN_PASSWORD} characters for the password.` }), true;
       if (ADMIN_EMAILS.has(email)) return sendJSON(res, 400, { error: "This email signs in with Google. Please use the Google button." }), true;
       if (await accounts.findByEmail(email)) return sendJSON(res, 400, { error: "There is already an account with this email. Sign in instead." }), true;
+      if (!(await allowed(null, email))) return sendJSON(res, 403, { error: NOT_LISTED }), true;
       const u = { id: newId(), email, name: cleanName(b.name, email), pass: await hashPassword(pw), role: "student", created: Date.now(), ver: 0 };
+      if (!String(b.name || "").trim()) u.name = "";
+      await applyListedName(u);
+      if (!u.name) u.name = cleanName(b.name, email);
       await startSession(req, res, u);
+      if (gate) await gate.signedIn(u);
       return sendJSON(res, 200, { ok: true, next: safeNext(b.next) }), true;
     }
 
@@ -227,7 +282,9 @@ function createAuth({ accounts, log = console.log }) {
       if (tooMany("progress:" + me.id, 240, 3600e3)) return sendJSON(res, 429, { error: "Slow down." }), true;
       const prog = await accounts.recordLevel(me.id, r);
       if (Date.now() - (me.lastSeen || 0) > 60e3) { me.lastSeen = Date.now(); await accounts.saveUser(me); }
-      return sendJSON(res, 200, { ok: true, progress: prog }), true;
+      // A finished set of quizzes earns a certificate straight away.
+      const certificates = gate ? await gate.afterProgress(me).catch((e) => { log("Certificate check failed:", e.message); return []; }) : [];
+      return sendJSON(res, 200, { ok: true, progress: prog, certificates }), true;
     }
     if (p === "/api/progress/import" && req.method === "POST") {
       const b = (await readBody(req)) || {};
@@ -272,6 +329,7 @@ function createAuth({ accounts, log = console.log }) {
           case "delete":
             if (self) return sendJSON(res, 400, { error: "You cannot delete your own account here." }), true;
             await accounts.deleteUser(u.id);
+            if (gate) await gate.userDeleted(u);
             if (u.google) await accounts.kv.hdel("google", u.google);
             return sendJSON(res, 200, { ok: true, deleted: true }), true;
           default: return sendJSON(res, 400, { error: "Unknown action." }), true;
@@ -300,7 +358,15 @@ function createAuth({ accounts, log = console.log }) {
     return { country: it.country, game: it.game, s, b: (Array.isArray(it.b) ? it.b : []).slice(0, 5).map((v) => int(v, 0, 3) || 0), q };
   }
 
-  return { handle, currentUser, isAdmin, publicUser, googleOn, ADMIN_EMAILS };
+  /* Invite tokens: signed, carry only the email, last INVITE_DAYS days. */
+  const INVITE_DAYS = 30;
+  const makeInvite = (email) => seal({ inv: cleanEmail(email), exp: Date.now() + INVITE_DAYS * 864e5 });
+  const readInvite = (tok) => { const o = unseal(tok); return o && o.inv ? { email: o.inv } : null; };
+  const sameOrigin = (req) => { const o = req.headers.origin; return !o || o === origin(req) || o === `${isHttps(req) ? "https" : "http"}://${req.headers.host}`; };
+  const certCode = (userId, setId) => crypto.createHmac("sha256", SECRET).update("cert:" + userId + ":" + setId).digest("hex").slice(0, 10).toUpperCase();
+  const cronOk = (key) => !!process.env.CRON_KEY && !!key && safeEq(key, process.env.CRON_KEY);
+
+  return { handle, currentUser, isAdmin, publicUser, googleOn, ADMIN_EMAILS, makeInvite, readInvite, origin, sameOrigin, certCode, cronOk, cleanEmail, validEmail };
 }
 
 /* Totals for one user's progress, for the admin list. */

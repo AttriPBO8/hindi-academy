@@ -133,3 +133,106 @@ table.users td.num { font-variant-numeric: tabular-nums; text-align: right; }
 .langs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
 [hidden] { display: none !important; }
+
+/* Big red banner on the admin portal when accounts are not saved in Upstash */
+.store-warn { background: #fde8e8; color: #8a1c1c; border: 2px solid #e05252; border-radius: 12px; padding: 14px 16px; margin: 0 0 18px; font-weight: 600; line-height: 1.5; }
+.store-warn[hidden] { display: none; }
+
+/* ---------- admin tabs and management screens ---------- */
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 2px solid var(--line); padding-bottom: 10px; }
+.admin-tabs button { font: 800 .92rem var(--body); border: 2px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 14px; min-height: 40px; cursor: pointer; }
+.admin-tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.panel-stack { display: grid; gap: 22px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.grid3 .full, .grid2 .full { grid-column: 1 / -1; }
+.chks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+label.chk { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: .93rem; min-height: 32px; flex-wrap: wrap; }
+label.chk input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--maths); }
+textarea.field { font: 600 .95rem var(--body); color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 11px 14px; width: 100%; resize: vertical; }
+textarea.mono { font: 500 .85rem ui-monospace, Menlo, Consolas, monospace; }
+input.tiny { width: 80px; min-height: 36px; padding: 5px 10px; }
+.file-btn { position: relative; overflow: hidden; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.bulkbar { background: var(--bg); border-radius: 12px; padding: 8px 10px; }
+td.acts { white-space: nowrap; }
+td.acts .btn { margin: 2px 0; }
+.tag.good { background: var(--good-bg); color: var(--good); }
+button.link { all: unset; cursor: pointer; color: var(--maths); font-weight: 800; text-decoration: underline; }
+.linkbox { background: var(--bg); border: 2px dashed var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 8px; }
+.split { display: grid; grid-template-columns: minmax(180px, 260px) 1fr; gap: 16px; align-items: start; }
+@media (max-width: 720px) { .split { grid-template-columns: 1fr; } }
+.glist { display: grid; gap: 6px; }
+.gitem { text-align: left; display: grid; gap: 2px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 10px 12px; cursor: pointer; font: inherit; }
+.gitem span { color: var(--muted); font-size: .85rem; font-weight: 700; }
+.gitem[aria-pressed="true"] { border-color: var(--maths); background: color-mix(in srgb, var(--maths) 9%, var(--surface)); }
+.gedit { display: grid; gap: 10px; min-width: 0; }
+.memberlist { display: grid; gap: 2px; max-height: 380px; overflow: auto; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.setlist { display: grid; gap: 10px; }
+.setcard { border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.editor { display: grid; gap: 12px; border-top: 2px dashed var(--line); padding-top: 14px; }
+.editor h3 { font-size: 1.1rem; }
+fieldset.fs { border: 2px solid var(--line); border-radius: 14px; padding: 8px 12px 10px; display: grid; gap: 2px; min-width: 0; margin: 0; }
+fieldset.fs legend { font-weight: 800; padding: 0 6px; }
+ul.plain { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+details.assign { border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 10px; }
+details.assign > summary { cursor: pointer; list-style: none; }
+details.assign > summary::-webkit-details-marker { display: none; }
+details.assign[open] > summary { margin-bottom: 10px; }
+.minibar { font-weight: 800; font-size: .9rem; white-space: nowrap; }
+
+/* ---------- learner: my quiz sets ---------- */
+.sets { display: grid; gap: 14px; }
+.qset { background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 10px; }
+.qset.mine { border-color: color-mix(in srgb, var(--maths) 45%, var(--line)); }
+.qset > header { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; }
+.qset h3 { font-size: 1.15rem; margin: 0; }
+.qset .tiny { margin: 0; }
+.duechip { font-size: .82rem; font-weight: 800; border-radius: 999px; padding: 3px 10px; background: var(--bg); }
+.duechip.ok { background: #dcf5e6; color: #11633a; }
+.duechip.soon { background: #fff2c7; color: #6b4b00; }
+.duechip.late { background: #ffe1d6; color: #8a2f08; }
+.qbar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.qbar > span { display: block; height: 100%; background: var(--good, #17864c); border-radius: inherit; transition: width .3s; }
+.qitems { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.qitem { display: flex; gap: 8px; align-items: center; justify-content: space-between; border: 2px solid var(--line); border-radius: 12px; padding: 8px 10px; font-weight: 700; font-size: .92rem; }
+.qitem a { color: var(--ink); text-decoration: none; }
+.qitem a:hover { text-decoration: underline; }
+.qitem.done { border-color: color-mix(in srgb, var(--good, #17864c) 55%, var(--line)); }
+.qitem.done .tiny { color: var(--good, #17864c); }
+.certbtn { justify-self: start; }
+
+/* ---------- quiz player ---------- */
+.qlevels { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.qlevel { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px;
+  background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; min-height: 56px; }
+.qlevel:hover:not(:disabled) { border-color: var(--maths); }
+.qlevel:disabled { opacity: .55; cursor: not-allowed; }
+.qlevel.done { border-color: color-mix(in srgb, var(--good, #17864c) 55%, var(--line)); }
+.qlevel .n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--maths); color: #fff; flex: none; }
+.qlevel .t { flex: 1; } .qlevel .t small { display: block; color: var(--muted); font-weight: 600; }
+.qlevel .st { color: var(--star, #e8a400); font-size: 1.2rem; letter-spacing: 2px; }
+.play { display: grid; gap: 14px; }
+.qcount { margin: 0; color: var(--muted); font-weight: 700; }
+.qtext { font-size: 1.35rem; margin: 4px 0; }
+.qopts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.qopt { display: flex; gap: 10px; align-items: center; text-align: left; min-height: 54px; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--line);
+  background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.qopt b { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--bg); flex: none; }
+.qopt:hover:not(:disabled) { border-color: var(--maths); }
+.qopt.right { border-color: #17864c; background: #dcf5e6; color: #0d4a2b; }
+.qopt.wrong { border-color: #c2410c; background: #ffe1d6; color: #6b2306; }
+.qfeedback { margin: 0; font-weight: 700; min-height: 1.4em; }
+.qfeedback .btn { margin-top: 10px; }
+.qresult { text-align: center; display: grid; gap: 6px; }
+.qresult .big { font-size: 3rem; margin: 0; }
+.qresult .stars { font-size: 2rem; color: var(--star, #e8a400); letter-spacing: 4px; margin: 0; }
+.qcert:empty { display: none; }
+.qcert { background: #fff6d8; border: 2px solid #e8a400; border-radius: 14px; padding: 12px; font-weight: 700; color: #5a4100; }
+/* ---------- sign-in page: invite ---------- */
+.invite { display: grid; gap: 8px; margin-bottom: 10px; }
+.invite form { display: grid; gap: 10px; }
+.invite-hi { font-weight: 800; font-size: 1.1rem; margin: 0; }
+.invite .muted { margin: 0; }
+.invite input[readonly] { background: var(--bg); }
